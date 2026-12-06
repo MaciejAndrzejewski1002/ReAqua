@@ -1,31 +1,45 @@
 id	title	section	person	status	due	note
-T01	Analiza merytoryczna trzech wtyczek i poprawki błędów	1.1 Konfiguracja i README	Maciej Andrzejewski	Done	2026-10-10	docs/ANALIZA_MERYTORYCZNA.md
-T02	Rdzeń: klasyfikacja suszy i wybór lokalizacji zbiorników	3.1 Czytelność i struktura kodu	Maciej Andrzejewski	Done	2026-10-24	src/reaqua/core/spectral.py, scout.py
-T03	Rdzeń: kriging i zasięg oddziaływania	3.1 Czytelność i struktura kodu	Kacper Mikołajczyk	Done	2026-10-31	src/reaqua/core/kriging.py
-T04	Rdzeń: hydrologia, koszty, raport regionalny	3.1 Czytelność i struktura kodu	Weronika Zator	Done	2026-11-03	src/reaqua/core/hydrology.py, report.py
-T05	Baza wyników GeoPackage	6 Prezentacja końcowa	Tomasz Szulski	Done	2026-11-07	src/reaqua/db/geopackage.py
-T06	API i panel WWW (wizualizacja, pobieranie danych)	6 Prezentacja końcowa	Tomasz Szulski	Done	2026-11-14	src/reaqua/web/app.py
-T07	Testy jednostkowe i integracyjne (53 testy)	5.1 Testy i workflows (CI/CD)	Tomasz Szulski	Done	2026-11-17	tests/
-T08	requirements.txt i pliki konfiguracyjne	4.1 Konfiguracja środowiska (Docker)	Kacper Mikołajczyk	Done	2026-10-09	requirements*.txt, pyproject.toml, .flake8
-T09	Dockerfile i docker-compose.yml	4.1 Konfiguracja środowiska (Docker)	Kacper Mikołajczyk	Done	2026-11-14	Usługi seed, worker, web; uruchomienie do sprawdzenia (zadanie T14)
-T10	Workflow GitHub Actions	5.1 Testy i workflows (CI/CD)	Maciej Andrzejewski	Done	2026-11-17	.github/workflows/ci.yml; status do sprawdzenia po push (T23)
-T11	README i dokumentacja (checklista, metodologia, Docker)	1.1 Konfiguracja i README	Weronika Zator	Done	2026-11-20	README.md, docs/
-T12	Wtyczka QGIS: menu kontekstowe, zadania w tle	3.1 Czytelność i struktura kodu	Maciej Andrzejewski	Done	2026-11-14	Kod gotowy; nie uruchamiany w prawdziwym QGIS (T13)
-T13	Test wtyczki w QGIS 3.22 i w najnowszym wydaniu	3.1 Czytelność i struktura kodu	Weronika Zator	Todo	2026-12-03	Zainstalować reaqua.zip, uruchomić na data/sample
-T14	Uruchomienie docker compose up --build	4.1 Konfiguracja środowiska (Docker)	Tomasz Szulski	Done	2026-11-21	Oczekiwany wynik: panel pod http://localhost:8000
-T15	Utworzenie repozytorium na GitHubie	1.1 Konfiguracja i README	Maciej Andrzejewski	Done	2026-11-16	Nazwa: ReAqua
-T16	Dodanie współpracowników (Settings, Collaborators)	1.1 Konfiguracja i README	Maciej Andrzejewski	Done	2026-11-20	Wszyscy muszą zaakceptować zaproszenie
-T17	Podmiana miejsc zastępczych (konto GitHub, e-mail)	1.1 Konfiguracja i README	Maciej Andrzejewski	Done	2026-11-16	README.md, src/reaqua/metadata.txt
-T18	Pierwszy push z historią commitów modułami	2.2 Korzystanie z Git	Maciej Andrzejewski	Done	2026-11-21	Opisowe komunikaty, nie jeden commit
-T19	Commity własnych części przez każdego autora	2.2 Korzystanie z Git	Weronika Zator	Todo	2026-12-08	Własne konta, pull requesty; kontrola w Insights
-T20	Utworzenie tablicy Kanban (Todo, In Progress, Done)	2.1 Organizacja pracy na GitHubie	Maciej Andrzejewski	Done	2026-11-23	GitHub Projects, szablon Board
-T21	Wprowadzenie zadań na tablicę i przypisanie osób	2.1 Organizacja pracy na GitHubie	Maciej Andrzejewski	Done	2026-11-27	Zadania z tego arkusza; pole Assignees
-T22	Bieżąca aktualizacja tablicy i harmonogramu	2.1 Organizacja pracy na GitHubie	Maciej Andrzejewski	Todo	2026-12-08	Zadanie ciągłe do końca semestru
-T23	Sprawdzenie zielonego statusu GitHub Actions	5.1 Testy i workflows (CI/CD)	Weronika Zator	Done	2026-11-24	Zakładka Actions: test, docker, plugin
-T24	Weryfikacja literatury i współczynników roboczych	1.1 Konfiguracja i README	Kacper Mikołajczyk	Todo	2026-12-04	docs/ANALIZA_MERYTORYCZNA.md, sekcja 4
-T25	Podział długich funkcji (zasada jednej odpowiedzialności)	3.1 Czytelność i struktura kodu	Maciej Andrzejewski	Done	2026-12-04	Wszystkie funkcje w src/ mają najwyżej 50 linii; pytest i flake8 przechodzą
-T26	Przygotowanie prezentacji końcowej (baza, wykres, pobieranie)	6 Prezentacja końcowa	Maciej Andrzejewski	Todo	2026-12-07	Pokaz: panel WWW, GeoPackage w QGIS, eksport
-T27	Test ręczny przed oddaniem	6 Prezentacja końcowa	Maciej Andrzejewski	Todo	2026-12-07	Lista w docs/CHECKLISTA.md
-T28	Oddanie projektu	6 Prezentacja końcowa	Maciej Andrzejewski	Todo	2026-12-08	Termin do ustalenia z prowadzącą
-T29	Kolejka scen i worker: wgrywanie scen przez panel WWW	4.1 Konfiguracja środowiska (Docker)	Tomasz Szulski	Done	2026-11-14	src/reaqua/inbox.py, web/scenes.py; docs/DOCKER.md
-T30	Test wgrywania sceny przez panel WWW w Dockerze	4.1 Konfiguracja środowiska (Docker)	Kacper Mikołajczyk	Todo	2026-12-02	Pliki data/sample (B04, B08, B11); sprawdzić pobranie wyników
+T01	Analiza merytoryczna trzech wtyczek	1.1	Maciej Andrzejewski	Done	2026-10-10	docs/ANALIZA_MERYTORYCZNA.md
+T02	Klasyfikacja suszy: wskaźniki spektralne	3.1	Maciej Andrzejewski	Done	2026-10-17	core/spectral.py
+T03	Wybór lokalizacji zbiorników (scout)	3.1	Kacper Mikołajczyk	Done	2026-10-24	core/scout.py
+T04	Kriging wskaźnika suszy	3.1	Kacper Mikołajczyk	Done	2026-10-31	core/kriging.py
+T05	Zasięg oddziaływania zbiorników (bufory)	3.1	Weronika Zator	Done	2026-10-24	core/hydrology.py
+T06	Hydrologia: bilans wodny i oszczędności	3.1	Weronika Zator	Done	2026-11-03	core/hydrology.py
+T07	Koszty i ekonomia zbiorników	3.1	Tomasz Szulski	Done	2026-10-31	core/hydrology.py
+T08	Raport regionalny HTML	3.1	Weronika Zator	Done	2026-11-07	core/report.py
+T09	GeoPackage: schemat i zapis wyników	6	Tomasz Szulski	Done	2026-11-03	db/geopackage.py
+T10	GeoPackage: odczyt i historia uruchomień	6	Tomasz Szulski	Done	2026-11-07	db/geopackage.py
+T11	API Flask: punkty końcowe i eksport	6	Tomasz Szulski	Done	2026-11-07	web/app.py
+T12	Panel WWW: mapa i wizualizacja	6	Tomasz Szulski	Done	2026-11-14	web/templates
+T13	Testy jednostkowe rdzenia	5.1	Kacper Mikołajczyk	Done	2026-11-14	tests/
+T14	Testy API i GeoPackage	5.1	Tomasz Szulski	Done	2026-11-17	tests/
+T15	requirements.txt i konfiguracja	4.1	Kacper Mikołajczyk	Done	2026-10-09	requirements*.txt, pyproject.toml, .flake8
+T16	Dockerfile	4.1	Kacper Mikołajczyk	Done	2026-11-10	Dockerfile
+T17	docker-compose.yml	4.1	Kacper Mikołajczyk	Done	2026-11-14	usługi seed, worker, web
+T18	Workflow GitHub Actions	5.1	Maciej Andrzejewski	Done	2026-11-17	.github/workflows/ci.yml
+T19	README	1.1	Weronika Zator	Done	2026-11-12	README.md
+T20	Dokumentacja w docs/	1.1	Weronika Zator	Done	2026-11-20	docs/
+T21	Wtyczka QGIS: okno dialogowe i parametry	3.1	Maciej Andrzejewski	Done	2026-11-03	gui/dialog.py
+T22	Wtyczka QGIS: menu kontekstowe i zadania w tle	3.1	Maciej Andrzejewski	Done	2026-11-14	gui/
+T23	Test wtyczki w QGIS 3.22	3.1	Weronika Zator	Todo	2026-12-03	instalacja reaqua.zip, uruchomienie na data/sample
+T24	Test wtyczki w najnowszym QGIS	3.1	Kacper Mikołajczyk	Todo	2026-12-04	jak T23
+T25	Uruchomienie docker compose up	4.1	Tomasz Szulski	Done	2026-11-21	w CI wraz z kontrolą panelu i API
+T26	Utworzenie repozytorium na GitHubie	1.1	Maciej Andrzejewski	Done	2026-11-16	ReAqua
+T27	Dodanie współpracowników	1.1	Maciej Andrzejewski	Done	2026-11-20	zaproszenia zaakceptowane
+T28	Podmiana miejsc zastępczych	1.1	Maciej Andrzejewski	Done	2026-11-16	README.md, metadata.txt
+T29	Pierwszy push z historią commitów	2.2	Maciej Andrzejewski	Done	2026-11-21	opisowe komunikaty commitów
+T30	Commity własnych części: Weronika	2.2	Weronika Zator	In Progress	2026-12-08	własne konto, pull requesty
+T31	Commity własnych części: Kacper	2.2	Kacper Mikołajczyk	In Progress	2026-12-08	własne konto, pull requesty
+T32	Commity własnych części: Tomasz	2.2	Tomasz Szulski	In Progress	2026-12-08	własne konto, pull requesty
+T33	Utworzenie tablicy Kanban	2.1	Maciej Andrzejewski	Done	2026-11-23	GitHub Projects
+T34	Zadania na tablicy i przypisanie osób	2.1	Maciej Andrzejewski	Done	2026-11-27	zgłoszenia z osobami
+T35	Bieżąca aktualizacja tablicy i harmonogramu	2.1	Maciej Andrzejewski	In Progress	2026-12-08	do końca semestru
+T36	Sprawdzenie zielonego statusu GitHub Actions	5.1	Weronika Zator	Done	2026-11-24	test, docker, plugin
+T37	Weryfikacja literatury i współczynników	1.1	Kacper Mikołajczyk	Todo	2026-12-04	docs/ANALIZA_MERYTORYCZNA.md, sekcja 4
+T38	Podział długich funkcji: rdzeń	3.1	Maciej Andrzejewski	Done	2026-11-30	hydrology, report, kriging, scout
+T39	Podział długich funkcji: web, CLI, GUI	3.1	Maciej Andrzejewski	Done	2026-12-04	app, cli, dialog
+T40	Przygotowanie prezentacji końcowej	6	Maciej Andrzejewski	Todo	2026-12-07	panel WWW, GeoPackage w QGIS, eksport
+T41	Test ręczny przed oddaniem	6	Maciej Andrzejewski	Todo	2026-12-07	lista w docs/CHECKLISTA.md
+T42	Oddanie projektu	6	Maciej Andrzejewski	Todo	2026-12-08	termin do potwierdzenia z prowadzącą
+T43	Kolejka scen i worker (inbox)	4.1	Tomasz Szulski	Done	2026-11-14	inbox.py, web/scenes.py
+T44	Test wgrywania sceny przez panel w Dockerze	4.1	Kacper Mikołajczyk	Todo	2026-12-02	pliki data/sample
