@@ -42,7 +42,7 @@ Bilans wodny w oryginale (magazyn − parowanie − przesiąkanie) był poprawny
 - Panel WWW (Flask) i API REST: `/health`, `/api/runs`, `/api/stats`, `/api/reservoirs?format=json|geojson|csv`.
 - CLI: `python -m reaqua demo | run | serve | export | params`.
 - Generator scen syntetycznych oraz przykładowe dane w `data/sample` (840 KB).
-- Pakiet testów (53 testy), Dockerfile, docker-compose, GitHub Actions, dokumentacja.
+- Pakiet testów (67 testów), Dockerfile, docker-compose, GitHub Actions, dokumentacja.
 
 ## 4. Założenia niezweryfikowane
 

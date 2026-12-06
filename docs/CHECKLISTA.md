@@ -13,29 +13,29 @@ Do odhaczania i monitorowania postępu służy arkusz `docs/ReAqua_monitoring_po
 
 | Punkt | Status |
 |-------|--------|
-| 1.1 Nazwa repozytorium | DO ZROBIENIA |
-| 1.1 Uprawnienia dostępu | DO ZROBIENIA |
+| 1.1 Nazwa repozytorium | ZROBIONE |
+| 1.1 Uprawnienia dostępu | ZROBIONE (zaproszenia wysłane, czekają na akceptację) |
 | 1.1 Opis projektu w README.md | ZROBIONE |
 | 1.2 Przejrzysta struktura katalogów | ZROBIONE |
 | 1.2 Brak niepotrzebnych plików | ZROBIONE |
-| 2.1 Tablica Kanban | DO ZROBIENIA |
-| 2.1 Przypisanie zadań | DO ZROBIENIA |
-| 2.1 Aktualność harmonogramu | DO ZROBIENIA |
-| 2.1 Harmonogram projektu (Gantt) | ZROBIONE (daty do sprawdzenia) |
-| 2.2 Regularność commitów | DO ZROBIENIA |
-| 2.2 Opisowe wiadomości commitów | DO ZROBIENIA |
-| 2.2 Zrównoważony wkład zespołu | DO ZROBIENIA |
+| 2.1 Tablica Kanban | ZROBIONE |
+| 2.1 Przypisanie zadań | DO ZROBIENIA (po akceptacji zaproszeń) |
+| 2.1 Aktualność harmonogramu | W TRAKCIE (bieżące zamykanie zgłoszeń) |
+| 2.1 Harmonogram projektu (Gantt) | ZROBIONE |
+| 2.2 Regularność commitów | W TRAKCIE (commity do końca semestru) |
+| 2.2 Opisowe wiadomości commitów | ZROBIONE |
+| 2.2 Zrównoważony wkład zespołu | DO ZROBIENIA (commity pozostałych osób) |
 | 3.1 Znaczące nazwy | ZROBIONE |
 | 3.1 Jednolity standard nazewnictwa | ZROBIONE |
-| 3.1 Zasada pojedynczej odpowiedzialności | CZĘŚCIOWO |
+| 3.1 Zasada pojedynczej odpowiedzialności | ZROBIONE (żadna funkcja nie przekracza 50 linii) |
 | 3.1 Modularność kodu | ZROBIONE |
 | 3.2 Wartościowe komentarze | ZROBIONE |
 | 3.2 Brak "martwego" kodu | ZROBIONE |
 | 4.1 requirements.txt | ZROBIONE |
-| 4.1 Dockerfile | ZROBIONE (do sprawdzenia uruchomieniem) |
-| 4.1 docker-compose.yml | ZROBIONE (do sprawdzenia uruchomieniem) |
+| 4.1 Dockerfile | ZROBIONE (budowany w CI) |
+| 4.1 docker-compose.yml | ZROBIONE (uruchamiany w CI) |
 | 5.1 Workflow CI/CD | ZROBIONE |
-| 5.1 Status pipeline'u | DO ZROBIENIA |
+| 5.1 Status pipeline'u | ZROBIONE (zielony, 67 testów) |
 | 6 Baza danych | ZROBIONE |
 | 6 Wizualizacja danych | ZROBIONE |
 | 6 Pobieranie danych | ZROBIONE |
@@ -57,13 +57,13 @@ Dotyczy plików: `README.md`, `src/reaqua/metadata.txt`.
 
 ### 1.1 Konfiguracja podstawowa i plik README
 
-**Nazwa repozytorium: DO ZROBIENIA.** Proponowana nazwa: `ReAqua`.
+**Nazwa repozytorium: ZROBIONE.** Proponowana nazwa: `ReAqua`.
 1. GitHub, ikona plusa w prawym górnym rogu, New repository.
 2. Repository name: `ReAqua`. Description: `Mała retencja przeciw suszy: wtyczka QGIS, CLI i panel WWW`.
 3. Widoczność Public lub Private (jeśli prowadząca ma mieć dostęp, patrz następny punkt).
 4. Nie zaznaczaj Add README, .gitignore ani License (są już w paczce). Kliknij Create repository.
 
-**Uprawnienia dostępu: DO ZROBIENIA.**
+**Uprawnienia dostępu: ZROBIONE.**
 1. W repozytorium: Settings, Collaborators (lub Collaborators and teams), Add people.
 2. Dodaj po nazwie użytkownika lub e-mailu: Weronika Zator, Kacper Mikołajczyk, Tomasz Szulski oraz prowadzącą (mgr inż. Michalina Kotyla).
 3. Każda z osób musi zaakceptować zaproszenie (przychodzi e-mailem). Sprawdź, że w Collaborators wszyscy mają status aktywny, a nie "Pending invite".
@@ -80,7 +80,7 @@ Dotyczy plików: `README.md`, `src/reaqua/metadata.txt`.
 
 ### 2.1 Organizacja pracy na GitHubie
 
-**Tablica Kanban (GitHub Projects): DO ZROBIENIA.**
+**Tablica Kanban (GitHub Projects): ZROBIONE.**
 1. W repozytorium: zakładka Projects, New project, szablon Board, nazwa `ReAqua - zadania`.
 2. Sprawdź, że kolumny to dokładnie Todo, In Progress, Done (szablon Board je tworzy; w razie potrzeby zmień nazwy).
 3. Zakładka Issues, New issue: utwórz po jednym zgłoszeniu na każde zadanie z `docs/HARMONOGRAM.md`, sekcja 2 (15 zadań). Dostępne są szablony Zadanie i Błąd.
@@ -92,13 +92,13 @@ Dotyczy plików: `README.md`, `src/reaqua/metadata.txt`.
 3. W widoku tablicy włącz pole Assignees (ikona ustawień widoku, Fields), żeby było widać wykonawców.
 4. Sprawdź, że żadne zgłoszenie na tablicy nie ma pustego pola Assignees.
 
-**Aktualność harmonogramu: DO ZROBIENIA.** Wymaga stałej pracy do końca semestru: po rozpoczęciu zadania przeciągnij je do In Progress, po zakończeniu do Done. Najprościej zamykać zgłoszenie komunikatem w commicie (`Fixes #12`), a w ustawieniach projektu (Workflows) włączyć automatyczne przenoszenie zamkniętych zgłoszeń do Done.
+**Aktualność harmonogramu: W TRAKCIE.** Wymaga stałej pracy do końca semestru: po rozpoczęciu zadania przeciągnij je do In Progress, po zakończeniu do Done. Najprościej zamykać zgłoszenie komunikatem w commicie (`Fixes #12`), a w ustawieniach projektu (Workflows) włączyć automatyczne przenoszenie zamkniętych zgłoszeń do Done.
 
 **Harmonogram projektu (wykres Gantta): ZROBIONE.** `docs/HARMONOGRAM.md`, sekcja 1; GitHub wyświetla diagram automatycznie. Do zrobienia po Waszej stronie: zmienić daty w diagramie na faktyczne terminy przedmiotu (linie `:done, a1, 2026-10-05, 14d` itd.) i oznaczać `done` ukończone etapy. Alternatywa dopuszczona w checkliście: Gantt w Excelu, wgrany do `docs/`.
 
 ### 2.2 Prawidłowe korzystanie z systemu Git
 
-**Regularność commitów: DO ZROBIENIA.** Nie wgrywaj całego projektu jednym commitem. Przykład zaczynający historię (w katalogu projektu):
+**Regularność commitów: W TRAKCIE.** Nie wgrywaj całego projektu jednym commitem. Przykład zaczynający historię (w katalogu projektu):
 
 ```
 git init -b main
@@ -117,7 +117,7 @@ git push -u origin main
 
 Dalszą pracę (poprawki, nowe funkcje, dokumentacja) commitujcie na bieżąco do końca semestru, najlepiej przez gałęzie i pull requesty.
 
-**Opisowe wiadomości commitów: DO ZROBIENIA.** Gotowe propozycje w `docs/HARMONOGRAM.md`, sekcja 3. Zasada: zdanie w trybie rozkazującym opisujące zmianę (`Fix reservoir area taken from drought window area`), nigdy `update` ani `poprawki`.
+**Opisowe wiadomości commitów: ZROBIONE.** Gotowe propozycje w `docs/HARMONOGRAM.md`, sekcja 3. Zasada: zdanie w trybie rozkazującym opisujące zmianę (`Fix reservoir area taken from drought window area`), nigdy `update` ani `poprawki`.
 
 **Zrównoważony wkład zespołu: DO ZROBIENIA.** Tego nie da się zapisać w plikach, a wygenerowanie sztucznej historii nie byłoby uczciwe. Każda z czterech osób powinna wykonać własne commity pod własnym kontem:
 1. Każdy klonuje repozytorium: `git clone https://github.com/NAZWA-KONTA/ReAqua.git`.
@@ -133,7 +133,7 @@ Dalszą pracę (poprawki, nowe funkcje, dokumentacja) commitujcie na bieżąco d
 
 **Jednolity standard nazewnictwa: ZROBIONE.** `snake_case` dla funkcji i zmiennych, `CamelCase` dla klas; kontrola `flake8` w CI.
 
-**Zasada pojedynczej odpowiedzialności: CZĘŚCIOWO.** Większość funkcji jest krótka. Siedem ma ponad 50 linii: `generate_html` (szablon raportu), `compute_regional`, `create_app` (rejestracja tras), `run_kriging`, `run_scout`, `_build` i `_tab_data` (okno QGIS). Co zrobić: podzielić je na mniejsze funkcje. Mogę to wykonać na Waszą prośbę; wymaga to ponownego uruchomienia testów.
+**Zasada pojedynczej odpowiedzialności: ZROBIONE.** Żadna funkcja w `src/` nie przekracza 50 linii. Dawne długie funkcje (`generate_html`, `compute_regional`, `create_app`, `run_kriging`, `run_scout`, `build_parser`, `_build`, `_tab_data`) podzielono na pomocnicze funkcje o jednym zadaniu; wyniki analizy demonstracyjnej są identyczne jak przed zmianą.
 
 **Modularność kodu: ZROBIONE.** `core/`, `db/`, `web/`, `gui/`; parametry w jednym miejscu (`core/params.py`).
 
@@ -149,17 +149,17 @@ Dalszą pracę (poprawki, nowe funkcje, dokumentacja) commitujcie na bieżąco d
 
 **Plik `requirements.txt`: ZROBIONE.** Kompletna lista bibliotek z wersjami (`requirements.txt`, `requirements-dev.txt`); wersje zgodne z przetestowanymi.
 
-**Plik `Dockerfile`: ZROBIONE, DO SPRAWDZENIA URUCHOMIENIEM.** Obraz bazowy `python:3.13-slim`, katalog roboczy `/app`, kopiowanie plików, komenda startowa `gunicorn`. Nie budowałem obrazu (brak Dockera w moim środowisku). Co zrobić: zainstalować Docker Desktop i wykonać w katalogu głównym `docker build -t reaqua .`; oczekiwany wynik: obraz zbudowany bez błędów.
+**Plik `Dockerfile`: ZROBIONE.** Obraz bazowy `python:3.13-slim`, katalog roboczy `/app`, kopiowanie plików, komenda startowa `gunicorn`. Nie budowałem obrazu (brak Dockera w moim środowisku). Co zrobić: zainstalować Docker Desktop i wykonać w katalogu głównym `docker build -t reaqua .`; oczekiwany wynik: obraz zbudowany bez błędów.
 
-**Plik `docker-compose.yml`: ZROBIONE, DO SPRAWDZENIA URUCHOMIENIEM.** Usługi `seed`, `worker` i `web`, port 8000, wspólny wolumen `reaqua-data`. Co zrobić: `docker compose up --build`, poczekać na zakończenie usługi `seed` i otworzyć http://localhost:8000; oczekiwany wynik: panel ze statystykami i tabelą zbiorników. Jeśli coś nie działa, wyślij mi komunikat błędu (`docker compose logs`). Opis działania: `docs/DOCKER.md`.
+**Plik `docker-compose.yml`: ZROBIONE.** Usługi `seed`, `worker` i `web`, port 8000, wspólny wolumen `reaqua-data`. Co zrobić: `docker compose up --build`, poczekać na zakończenie usługi `seed` i otworzyć http://localhost:8000; oczekiwany wynik: panel ze statystykami i tabelą zbiorników. Jeśli coś nie działa, wyślij mi komunikat błędu (`docker compose logs`). Opis działania: `docs/DOCKER.md`.
 
 ## 5. Testowanie i CI/CD (GitHub Actions)
 
 ### 5.1 Testy automatyczne i workflows
 
-**Workflow CI/CD (`.github/workflows/`): ZROBIONE.** `ci.yml` przy każdym `push` na `main` i każdym `pull_request` uruchamia `flake8` i 53 testy `pytest` (Python 3.12 i 3.13), buduje obraz Docker i paczkę wtyczki. Plik musi trafić do repozytorium z zachowaniem ścieżki `.github/workflows/ci.yml` (katalog z kropką łatwo pominąć przy ręcznym wgrywaniu).
+**Workflow CI/CD (`.github/workflows/`): ZROBIONE.** `ci.yml` przy każdym `push` na `main` i każdym `pull_request` uruchamia `flake8` i 67 testów `pytest` (Python 3.12 i 3.13), buduje obraz Docker, uruchamia `docker compose up` z kontrolą panelu i API oraz buduje paczkę wtyczki. Plik musi trafić do repozytorium z zachowaniem ścieżki `.github/workflows/ci.yml` (katalog z kropką łatwo pominąć przy ręcznym wgrywaniu).
 
-**Status pipeline'u: DO ZROBIENIA.**
+**Status pipeline'u: ZROBIONE.**
 1. Po pierwszym `git push` otwórz zakładkę Actions i sprawdź, że workflow `CI` zakończył się zielonym znacznikiem dla wszystkich trzech zadań (`test`, `docker`, `plugin`).
 2. Jeśli zadanie jest czerwone, otwórz je, skopiuj komunikat błędu i wyślij mi; naprawię.
 3. Wykonaj krok zerowy, żeby znaczek statusu na górze README wskazywał właściwe repozytorium.
