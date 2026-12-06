@@ -35,7 +35,7 @@ T33	Utworzenie tablicy Kanban	2.1	Maciej Andrzejewski	Done	2026-11-23	GitHub Pro
 T34	Zadania na tablicy i przypisanie osób	2.1	Maciej Andrzejewski	Done	2026-11-27	zgłoszenia z osobami
 T35	Bieżąca aktualizacja tablicy i harmonogramu	2.1	Maciej Andrzejewski	In Progress	2026-12-08	do końca semestru
 T36	Sprawdzenie zielonego statusu GitHub Actions	5.1	Weronika Zator	Done	2026-11-24	test, docker, plugin
-T37	Weryfikacja literatury i współczynników	1.1	Kacper Mikołajczyk	Todo	2026-12-04	docs/ANALIZA_MERYTORYCZNA.md, sekcja 4
+T37	Weryfikacja literatury i współczynników	1.1	Kacper Mikołajczyk	Done	2026-12-04	docs/ANALIZA_MERYTORYCZNA.md, sekcja 4
 T38	Podział długich funkcji: rdzeń	3.1	Maciej Andrzejewski	Done	2026-11-30	hydrology, report, kriging, scout
 T39	Podział długich funkcji: web, CLI, GUI	3.1	Maciej Andrzejewski	Done	2026-12-04	app, cli, dialog
 T40	Przygotowanie prezentacji końcowej	6	Maciej Andrzejewski	Todo	2026-12-07	panel WWW, GeoPackage w QGIS, eksport

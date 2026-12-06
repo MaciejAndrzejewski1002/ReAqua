@@ -61,7 +61,7 @@ Poniższe stałe są **roboczymi założeniami zespołu**, nie wynikami kalibrac
 | Ceny plonów | pszenica 800, kukurydza 750, rzepak 1800, ziemniaki 600 zł/t | Do aktualizacji przez użytkownika. |
 | Koszty jednostkowe | roboty ziemne 15–30 zł/m², uszczelnienie 40–90 zł/m², budowle 150–500 tys. zł, dokumentacja 40–100 tys. zł | Z prezentacji; zbiornik 2 ha: 1,29–3,0 mln zł. |
 
-Przywołane w raporcie pozycje literatury (Allen i in. 1998; Puma i Cook 2010; Hesslerová i in. 2013) są oznaczone „do weryfikacji”: odtworzone z pamięci, nie sprawdzone w źródłach. Przed złożeniem projektu należy sprawdzić ich zasadność i wartości liczbowe.
+Literatura w raporcie została sprawdzona w źródłach (grudzień 2026): Allen i in. (1998), FAO-56, istnieje i opisuje metodę ET0; Puma i Cook (2010), J. Geophys. Res. 115, opisuje chłodzenie przez nawadnianie do ok. 3 °C i zwykle 1-2 °C w silnie nawadnianych regionach; zamiast niepotwierdzonej pozycji Hesslerová i in. (2013) przywołano zweryfikowaną pracę Huryna, Brom, Pokorný (2013), Wetlands Ecol. Manage., o chłodzeniu krajobrazu przez ewapotranspirację mokradeł. Źródła potwierdzają kierunek i rząd wielkości efektu, ale nie podają wartości stałych modelu (np. 1,5 °C, 3,2 t/ha, 2,5 t CO2/ha/rok); pozostają one założeniami roboczymi.
 
 ## 5. Weryfikacja
 

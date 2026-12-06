@@ -36,9 +36,9 @@ LIMITATIONS = (
 )
 
 REFERENCES = (
-    "Allen R.G. i in. (1998), FAO Irrigation and Drainage Paper 56 - ET0 (do weryfikacji zastosowanych współczynników).",
-    "Puma M.J., Cook B.I. (2010), wpływ nawadniania na klimat - ogólna podstawa efektu chłodzenia (do weryfikacji).",
-    "Hesslerová P. i in. (2013), chłodzący wpływ obszarów wodno-błotnych - podstawa rzędu wielkości (do weryfikacji).",
+    "Allen R.G., Pereira L.S., Raes D., Smith M. (1998), FAO Irrigation and Drainage Paper 56 - metoda ET0 (źródło zweryfikowane).",
+    "Puma M.J., Cook B.I. (2010), J. Geophys. Res. 115, doi:10.1029/2010JD014122 - chłodzenie przez nawadnianie, 1-3 °C (zweryfikowane).",
+    "Huryna H., Brom J., Pokorný J. (2013), Wetlands Ecol. Manage., doi:10.1007/s11273-013-9334-2 - chłodzenie przez mokradła (zweryfikowane).",
     "Dane: Copernicus Sentinel-2 L2A; Landsat Collection 2 Level 2 (USGS).",
 )
 
