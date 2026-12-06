@@ -137,11 +137,7 @@ def cmd_params(_args) -> int:
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="reaqua", description="ReAqua - lokalizacja małej retencji i mitygacja suszy")
-    parser.add_argument("--version", action="version", version=f"reaqua {__version__}")
-    sub = parser.add_subparsers(dest="command", required=True)
-
+def _add_demo(sub) -> None:
     demo = sub.add_parser("demo", help="scena syntetyczna -> pełna analiza -> baza danych")
     demo.add_argument("--out", default="output")
     demo.add_argument("--db", default=DEFAULT_DB)
@@ -150,14 +146,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_param_overrides(demo)
     demo.set_defaults(func=cmd_demo)
 
+
+def _add_run(sub) -> None:
     run = sub.add_parser("run", help="analiza na własnych pasmach")
-    run.add_argument("--folder")
-    run.add_argument("--red")
-    run.add_argument("--nir")
-    run.add_argument("--swir")
-    run.add_argument("--green")
-    run.add_argument("--scl")
-    run.add_argument("--mask")
+    for name in ("folder", "red", "nir", "swir", "green", "scl", "mask"):
+        run.add_argument(f"--{name}")
     run.add_argument("--sensor", choices=("sentinel", "landsat"), default="sentinel")
     run.add_argument("--steps", default="scout,kriging,report")
     run.add_argument("--out", default="output")
@@ -165,12 +158,16 @@ def build_parser() -> argparse.ArgumentParser:
     _add_param_overrides(run)
     run.set_defaults(func=cmd_run)
 
+
+def _add_serve(sub) -> None:
     serve = sub.add_parser("serve", help="panel WWW i API")
     serve.add_argument("--db", default=DEFAULT_DB)
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(func=cmd_serve)
 
+
+def _add_queue(sub) -> None:
     submit = sub.add_parser("submit", help="dodaj scenę (folder z pasmami) do kolejki workera")
     submit.add_argument("--folder", required=True)
     submit.add_argument("--inbox", default=DEFAULT_INBOX)
@@ -187,6 +184,8 @@ def build_parser() -> argparse.ArgumentParser:
     worker.add_argument("--once", action="store_true", help="przetwórz oczekujące sceny i zakończ")
     worker.set_defaults(func=cmd_worker)
 
+
+def _add_export(sub) -> None:
     export = sub.add_parser("export", help="eksport zbiorników z bazy")
     export.add_argument("--db", default=DEFAULT_DB)
     export.add_argument("--run", type=int)
@@ -196,6 +195,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     par = sub.add_parser("params", help="lista parametrów")
     par.set_defaults(func=cmd_params)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="reaqua", description="ReAqua - lokalizacja małej retencji i mitygacja suszy")
+    parser.add_argument("--version", action="version", version=f"reaqua {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for add in (_add_demo, _add_run, _add_serve, _add_queue, _add_export):
+        add(sub)
     return parser
 
 

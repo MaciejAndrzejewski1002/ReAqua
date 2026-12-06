@@ -57,7 +57,11 @@ class ReAquaDialog(QDialog):
         self.tabs = QTabWidget()
         root.addWidget(self.tabs)
         self.tabs.addTab(self._tab_data(steps), "Dane")
+        self.tabs.addTab(self._tab_drought(), "Susza")
+        self._add_parameter_tabs()
+        self._build_footer(root)
 
+    def _tab_drought(self):
         self.form_drought = ParamForm(P.SCOUT_DROUGHT)
         drought = QWidget()
         lay = QVBoxLayout(drought)
@@ -71,8 +75,9 @@ class ReAquaDialog(QDialog):
         lay.addLayout(row)
         lay.addWidget(self.form_drought)
         lay.addStretch()
-        self.tabs.addTab(drought, "Susza")
+        return drought
 
+    def _add_parameter_tabs(self):
         self.form_algo = ParamForm(P.SCOUT_ALGORITHM)
         self.form_reservoir = ParamForm(P.RESERVOIR_PARAMS)
         self.form_kriging = ParamForm(P.KRIGING_PARAMS)
@@ -86,6 +91,7 @@ class ReAquaDialog(QDialog):
         self.tabs.addTab(self.tab_kriging, "Wiatr, gleba, kriging")
         self.tabs.addTab(self.tab_report, "Raport")
 
+    def _build_footer(self, root):
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumHeight(110)
@@ -113,7 +119,14 @@ class ReAquaDialog(QDialog):
     def _tab_data(self, steps):
         w = QWidget()
         lay = QVBoxLayout(w)
+        lay.addWidget(self._steps_box(steps))
+        lay.addWidget(self._scene_group())
+        lay.addWidget(self._previous_results_group())
+        lay.addWidget(self._output_group())
+        lay.addStretch()
+        return w
 
+    def _steps_box(self, steps):
         box = QGroupBox("Etapy analizy")
         v = QVBoxLayout(box)
         self.step_boxes = {}
@@ -123,8 +136,9 @@ class ReAquaDialog(QDialog):
             cb.toggled.connect(self._sync)
             self.step_boxes[key] = cb
             v.addWidget(cb)
-        lay.addWidget(box)
+        return box
 
+    def _scene_group(self):
         self.scene_box = QGroupBox("Scena satelitarna")
         form = QFormLayout(self.scene_box)
         self.sensor = QComboBox()
@@ -143,25 +157,25 @@ class ReAquaDialog(QDialog):
             picker = PathPicker(label, optional)
             self.band_pickers[role] = picker
             form.addRow(label + ":", picker)
-        lay.addWidget(self.scene_box)
+        return self.scene_box
 
+    def _previous_results_group(self):
         self.prev_box = QGroupBox("Wyniki wcześniejszych etapów (gdy Scout wyłączony)")
-        form2 = QFormLayout(self.prev_box)
+        form = QFormLayout(self.prev_box)
         self.reservoir_picker = PointLayerPicker()
         self.drought_picker = PathPicker("Raster suszy")
         self.mitigation_picker = PathPicker("Raster mitygacji", optional=True)
-        form2.addRow("Warstwa zbiorników (punkty):", self.reservoir_picker)
-        form2.addRow("Raster suszy (klasy 0-3):", self.drought_picker)
-        form2.addRow("Raster mitygacji (opcjonalnie):", self.mitigation_picker)
-        lay.addWidget(self.prev_box)
+        form.addRow("Warstwa zbiorników (punkty):", self.reservoir_picker)
+        form.addRow("Raster suszy (klasy 0-3):", self.drought_picker)
+        form.addRow("Raster mitygacji (opcjonalnie):", self.mitigation_picker)
+        return self.prev_box
 
+    def _output_group(self):
         out_box = QGroupBox("Wyniki")
-        form3 = QFormLayout(out_box)
+        form = QFormLayout(out_box)
         self.out_picker = FolderPicker("Folder wyników")
-        form3.addRow("Folder wyników (puste = obok danych):", self.out_picker)
-        lay.addWidget(out_box)
-        lay.addStretch()
-        return w
+        form.addRow("Folder wyników (puste = obok danych):", self.out_picker)
+        return out_box
 
     def _sync(self, *_args):
         scout = self.step_boxes["scout"].isChecked()

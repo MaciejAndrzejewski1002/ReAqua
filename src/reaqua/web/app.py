@@ -49,8 +49,7 @@ def _upload_form_options() -> dict:
             "sensors": P.SENSORS}
 
 
-def create_app(db_path: str = None, inbox_dir: str = None, output_dir: str = None) -> Flask:
-    app = Flask(__name__)
+def _configure(app: Flask, db_path: str, inbox_dir: str, output_dir: str) -> None:
     app.config["DB_PATH"] = db_path or DEFAULT_DB
     app.config["INBOX_DIR"] = inbox_dir or DEFAULT_INBOX
     app.config["OUTPUT_DIR"] = output_dir or DEFAULT_OUTPUT
@@ -61,15 +60,26 @@ def create_app(db_path: str = None, inbox_dir: str = None, output_dir: str = Non
     def inject_footer():
         return {"version": __version__, "authors": __authors__}
 
-    def conn():
-        return geopackage.connect(app.config["DB_PATH"])
 
-    def resolve_run(db, run_id):
-        run_id = run_id or request.args.get("run_id", type=int) or geopackage.latest_run_id(db)
-        if run_id is None:
-            abort(404, "Brak zapisanych analiz. Uruchom: python -m reaqua demo")
-        return run_id
+def _reservoirs_response(rows: list, run_id: int, fmt: str):
+    if fmt == "geojson":
+        body = json.dumps(geopackage.rows_to_geojson(rows), ensure_ascii=False)
+        return Response(body, mimetype="application/geo+json",
+                        headers={"Content-Disposition": "attachment; filename=zbiorniki.geojson"})
+    if fmt == "csv":
+        buf = io.StringIO()
+        if rows:
+            writer = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+        return Response(buf.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=zbiorniki.csv"})
+    if fmt != "json":
+        abort(400, "format musi mieć wartość: json, geojson lub csv")
+    return jsonify(run_id=run_id, count=len(rows), reservoirs=rows)
 
+
+def _register_pages(app: Flask, conn) -> None:
     @app.get("/health")
     def health():
         return jsonify(status="ok", version=__version__)
@@ -91,6 +101,8 @@ def create_app(db_path: str = None, inbox_dir: str = None, output_dir: str = Non
             context.update(figures=_figures(rows), stats=_summary(rows))
         return render_template("index.html", **context)
 
+
+def _register_api(app: Flask, conn, resolve_run) -> None:
     @app.get("/api/runs")
     def api_runs():
         db = conn()
@@ -122,30 +134,32 @@ def create_app(db_path: str = None, inbox_dir: str = None, output_dir: str = Non
     @app.get("/api/reservoirs")
     def api_reservoirs():
         fmt = request.args.get("format", "json").lower()
-        min_priority = request.args.get("max_priority", type=int)
+        max_priority = request.args.get("max_priority", type=int)
         db = conn()
         try:
             run_id = resolve_run(db, None)
             rows = geopackage.get_reservoirs(db, run_id)
         finally:
             db.close()
-        if min_priority:
-            rows = [r for r in rows if r["priorytet"] <= min_priority]
-        if fmt == "geojson":
-            body = json.dumps(geopackage.rows_to_geojson(rows), ensure_ascii=False)
-            return Response(body, mimetype="application/geo+json",
-                            headers={"Content-Disposition": "attachment; filename=zbiorniki.geojson"})
-        if fmt == "csv":
-            buf = io.StringIO()
-            if rows:
-                writer = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
-                writer.writeheader()
-                writer.writerows(rows)
-            return Response(buf.getvalue(), mimetype="text/csv",
-                            headers={"Content-Disposition": "attachment; filename=zbiorniki.csv"})
-        if fmt != "json":
-            abort(400, "format musi mieć wartość: json, geojson lub csv")
-        return jsonify(run_id=run_id, count=len(rows), reservoirs=rows)
+        if max_priority:
+            rows = [r for r in rows if r["priorytet"] <= max_priority]
+        return _reservoirs_response(rows, run_id, fmt)
 
+
+def create_app(db_path: str = None, inbox_dir: str = None, output_dir: str = None) -> Flask:
+    app = Flask(__name__)
+    _configure(app, db_path, inbox_dir, output_dir)
+
+    def conn():
+        return geopackage.connect(app.config["DB_PATH"])
+
+    def resolve_run(db, run_id):
+        run_id = run_id or request.args.get("run_id", type=int) or geopackage.latest_run_id(db)
+        if run_id is None:
+            abort(404, "Brak zapisanych analiz. Uruchom: python -m reaqua demo")
+        return run_id
+
+    _register_pages(app, conn)
+    _register_api(app, conn, resolve_run)
     register_scene_routes(app)
     return app
