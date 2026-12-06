@@ -8,7 +8,7 @@ CLOSE_AFTER_CI="${CLOSE_AFTER_CI:-T14 T23}"
 declare -A LOGIN=(
   ["Maciej Andrzejewski"]="MaciejAndrzejewski1002"
   ["Weronika Zator"]="sweeleo"
-  ["Kacper Mikołajczyk"]="Krzywyyyyy"
+  ["Kacper Mikołajczyk"]="Krzywyyyy"
   ["Tomasz Szulski"]="282023-maker"
 )
 
