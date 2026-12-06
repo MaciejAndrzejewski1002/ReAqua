@@ -115,9 +115,16 @@ login_for() {
 }
 
 create_issues() {
-  local id title section person status due note body login url args
+  local id title section person status due note body login url args existing=""
+  if [ "$DRY_RUN" != "1" ]; then
+    existing=$(gh issue list --repo "${OWNER}/${REPO}" --state all --limit 500 --json title --jq '.[].title' </dev/null || true)
+  fi
   while IFS=$'\t' read -r id title section person status due note; do
     [ "$id" = "id" ] && continue
+    if [ -n "$existing" ] && printf '%s\n' "$existing" | grep -Fxq "${id}: ${title}"; then
+      echo "pomijam (juz istnieje): ${id}"
+      continue
+    fi
     body=$(printf 'Punkt checklisty: %s\nWykonawca (propozycja): %s\nTermin: %s\nUwagi: %s' "$section" "$person" "$due" "$note")
     args=(--repo "${OWNER}/${REPO}" --title "${id}: ${title}" --body "$body")
     login=""
@@ -129,11 +136,11 @@ create_issues() {
       echo "[dry-run] gh issue create ${args[*]}"
       url="https://github.com/${OWNER}/${REPO}/issues/dry-${id}"
     else
-      url=$(gh issue create "${args[@]}")
+      url=$(gh issue create "${args[@]}" </dev/null)
     fi
     echo "zgloszenie: ${id} (${status})"
     if [ "$status" = "Done" ]; then
-      run gh issue close "$url" --reason completed
+      run gh issue close "$url" --reason completed </dev/null
     fi
   done < docs/zadania.tsv
 }
