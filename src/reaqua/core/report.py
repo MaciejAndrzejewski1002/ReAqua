@@ -77,15 +77,9 @@ def _vegetation_table(veg: dict) -> str:
     return f"<table>{head}{body}</table>"
 
 
-def generate_html(result: dict, region_label: str = "Obszar badań", params: dict = None) -> str:
-    r = result
-    bal, veg, cost = r["balance"], r["vegetation"], r["cost"]
-    ver = r["verdict"]
-    reservoirs = r["per_reservoir"]
-    soil_label = physics.soil(r["soil"])["label"]
-    wind_label = physics.WIND_LABELS.get(r["wind_direction"], r["wind_direction"])
-
-    cards = "".join([
+def _cards_html(r: dict) -> str:
+    cost = r["cost"]
+    return "".join([
         _card(_n(r["n_reservoirs"]), "proponowane zbiorniki"),
         _card(_n(r["total_area_ha"], 1) + " ha", "łączna powierzchnia lustra"),
         _card(_n(r["total_volume_m3"] / 1000) + " tys. m³", "łączna pojemność"),
@@ -94,50 +88,47 @@ def generate_html(result: dict, region_label: str = "Obszar badań", params: dic
         _card(f"{cost['min'] / 1e6:.1f}-{cost['max'] / 1e6:.1f} mln zł", "szacunkowy koszt budowy"),
     ])
 
+
+def _charts_html(reservoirs: list) -> str:
     top = reservoirs[:15]
-    chart_cost = charts.bar_chart([f"P{x['priority']}" for x in top], [x["cost_mid_pln"] for x in top],
+    labels = [f"P{x['priority']}" for x in top]
+    chart_cost = charts.bar_chart(labels, [x["cost_mid_pln"] for x in top],
                                   "Koszt średni zbiornika według priorytetu", "zł")
-    chart_vol = charts.bar_chart([f"P{x['priority']}" for x in top], [x["volume_m3"] for x in top],
+    chart_vol = charts.bar_chart(labels, [x["volume_m3"] for x in top],
                                  "Pojemność zbiornika według priorytetu", "m³", color=charts.PALETTE["bar2"])
     max_area = max((x["area_ha"] for x in reservoirs), default=1) or 1
     chart_map = charts.point_map([(x["lon"], x["lat"], x["priority"], x["area_ha"] / max_area)
                                   for x in reservoirs], "Rozmieszczenie zbiorników (WGS 84)")
+    return f"{chart_map}{chart_cost}{chart_vol}"
 
-    criteria = "".join(
+
+def _criteria_html(ver: dict) -> str:
+    return "".join(
         f"<li class='{'ok' if c['ok'] else 'no'}'>{'spełnione' if c['ok'] else 'niespełnione'}: {escape(c['text'])}</li>"
         for c in ver["criteria"]
     )
-    table_rows = "".join(
+
+
+def _reservoir_rows_html(reservoirs: list) -> str:
+    return "".join(
         f"<tr><td class='n'>{x['priority']}</td><td class='n'>{x['drought_class']}</td><td class='n'>{x['area_ha']}</td>"
         f"<td class='n'>{_n(x['volume_m3'])}</td><td class='n'>{_n(x['r_moist_m'])}</td>"
         f"<td class='n'>{_n(x['r_micro_m'])}</td><td class='n'>{_n(x['evaporation_m3'])}</td>"
         f"<td class='n'>{_n(x['cost_mid_pln'])}</td></tr>"
         for x in reservoirs
     )
-    savings = ""
-    if r.get("savings"):
-        s = r["savings"]
-        savings = (_row("Roczna oszacowana oszczędność pomocy suszowej", _n(s["annual_pln"]), "PLN")
-                   + _row("Prosty czas zwrotu", _n(s["payback_years"], 1) if s["payback_years"] else "-", "lat"))
-    note_mit = f"Powierzchnia mitygacji pochodzi z: {escape(r['mitigation_source'])}."
-    generated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    return f"""<!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ReAqua - raport regionalny: {escape(region_label)}</title><style>{CSS}</style></head><body><main>
-<h1>ReAqua - raport regionalny</h1>
-<div class="meta">{escape(region_label)} &middot; wygenerowano {generated} &middot; ReAqua {__version__}
-&middot; powierzchnia analizy {_n(r['region_km2'], 1)} km² &middot; gleba: {escape(soil_label)}
-&middot; wiatr: {escape(wind_label)}, {r['wind_speed_ms']} m/s</div>
-<div class="cards">{cards}</div>
-<div class="note">Wyniki są oszacowaniem scenariuszowym opartym na założeniach roboczych. {note_mit}
-Szczegóły i ograniczenia opisano w sekcji końcowej.</div>
 
-<h2>1. Rozmieszczenie i koszty</h2>
-<div class="charts">{chart_map}{chart_cost}{chart_vol}</div>
+def _savings_html(r: dict) -> str:
+    if not r.get("savings"):
+        return ""
+    s = r["savings"]
+    return (_row("Roczna oszacowana oszczędność pomocy suszowej", _n(s["annual_pln"]), "PLN")
+            + _row("Prosty czas zwrotu", _n(s["payback_years"], 1) if s["payback_years"] else "-", "lat"))
 
-<h2>2. Susza i zasięg oddziaływania</h2>
-<table>
+
+def _drought_table_html(r: dict) -> str:
+    return f"""<table>
 {_row("Obszar suszy (klasy 1-3)", _n(r["drought_ha"], 1), "ha")}
 {_row("w tym umiarkowana i silna", _n(r["mod_sev_ha"], 1), "ha")}
 {_row("w tym silna", _n(r["severe_ha"], 1), "ha")}
@@ -153,45 +144,85 @@ Szczegóły i ograniczenia opisano w sekcji końcowej.</div>
 {_row("Powierzchnia lustra zbiorników na km² regionu (ARI)", _n(r["ari"], 0), "m²/km²")}
 {_row("Pojemność retencyjna w przeliczeniu na warstwę wody", _n(r["retention_mm"], 2), "mm")}
 {_row("Pomocniczy wskaźnik HSRI", _n(r["hsri"], 1), "%")}
-</table>
+</table>"""
 
-<h2>3. Bilans wodny (roczny, bez dopływu ze zlewni)</h2>
-<table>
+
+def _balance_table_html(bal: dict) -> str:
+    return f"""<table>
 {_row("Zmagazynowana woda", _n(bal["stored_m3"]), "m³")}
 {_row("Parowanie z lustra", _n(bal["evaporation_m3"]), "m³")}
 {_row("Przesiąkanie (udział " + f"{bal['seepage_fraction']:.2f})", _n(bal["seepage_m3"]), "m³")}
 {_row("Woda netto do wykorzystania", _n(bal["net_usable_m3"]), "m³")}
-</table>
+</table>"""
 
-<h2>4. Roślinność i korzyści środowiskowe (scenariusze)</h2>
-<p>Uprawa dominująca: {escape(r['crop'])}, cena {_n(r['crop_price_pln_t'])} PLN/t. Zakres: niski = 0,5×, wysoki = 1,5× efekt bazowy.</p>
-{_vegetation_table(veg)}
 
-<h2>5. Koszty</h2>
-<table>
+def _cost_table_html(r: dict) -> str:
+    cost = r["cost"]
+    return f"""<table>
 {_row("Koszt minimalny", _n(cost["min"]), "PLN")}
 {_row("Koszt średni", _n(cost["mid"]), "PLN")}
 {_row("Koszt maksymalny", _n(cost["max"]), "PLN")}
 {_row("Koszt średni na ha obszaru suszy objętego buforem wilgoci", _n(r["cost_per_ha_pln"]), "PLN/ha")}
-{savings}
-</table>
+{_savings_html(r)}
+</table>"""
 
-<h2>6. Zbiorniki</h2>
-<table><tr><th>Priorytet</th><th>Klasa suszy</th><th>Powierzchnia [ha]</th><th>Pojemność [m³]</th>
-<th>R wilgoci [m]</th><th>R mikroklimatu [m]</th><th>Parowanie [m³/rok]</th><th>Koszt średni [PLN]</th></tr>
-{table_rows}</table>
 
-<h2>7. Ocena syntetyczna</h2>
-<p>Spełnione kryteria: <b>{ver['passed']} z {ver['total']}</b>.</p><ul>{criteria}</ul>
-<p class="meta">{escape(ver['note'])}</p>
-
-<h2>8. Założenia i ograniczenia</h2>
+def _closing_html() -> str:
+    return f"""<h2>8. Założenia i ograniczenia</h2>
 <ul>{''.join(f'<li>{escape(x)}</li>' for x in LIMITATIONS)}</ul>
 <h3>Podstawy metodyczne (wymagają weryfikacji w źródłach)</h3>
 <ul>{''.join(f'<li>{escape(x)}</li>' for x in REFERENCES)}</ul>
 
 <footer>Autorzy: {escape(', '.join(__authors__))}. Projekt geoinformatyczny - ReAqua (CASSINI Hackathon, zespół Hydronauts).</footer>
 </main></body></html>"""
+
+
+def generate_html(result: dict, region_label: str = "Obszar badań", params: dict = None) -> str:
+    r = result
+    ver = r["verdict"]
+    reservoirs = r["per_reservoir"]
+    soil_label = physics.soil(r["soil"])["label"]
+    wind_label = physics.WIND_LABELS.get(r["wind_direction"], r["wind_direction"])
+    note_mit = f"Powierzchnia mitygacji pochodzi z: {escape(r['mitigation_source'])}."
+    generated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    return f"""<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReAqua - raport regionalny: {escape(region_label)}</title><style>{CSS}</style></head><body><main>
+<h1>ReAqua - raport regionalny</h1>
+<div class="meta">{escape(region_label)} &middot; wygenerowano {generated} &middot; ReAqua {__version__}
+&middot; powierzchnia analizy {_n(r['region_km2'], 1)} km² &middot; gleba: {escape(soil_label)}
+&middot; wiatr: {escape(wind_label)}, {r['wind_speed_ms']} m/s</div>
+<div class="cards">{_cards_html(r)}</div>
+<div class="note">Wyniki są oszacowaniem scenariuszowym opartym na założeniach roboczych. {note_mit}
+Szczegóły i ograniczenia opisano w sekcji końcowej.</div>
+
+<h2>1. Rozmieszczenie i koszty</h2>
+<div class="charts">{_charts_html(reservoirs)}</div>
+
+<h2>2. Susza i zasięg oddziaływania</h2>
+{_drought_table_html(r)}
+
+<h2>3. Bilans wodny (roczny, bez dopływu ze zlewni)</h2>
+{_balance_table_html(r["balance"])}
+
+<h2>4. Roślinność i korzyści środowiskowe (scenariusze)</h2>
+<p>Uprawa dominująca: {escape(r['crop'])}, cena {_n(r['crop_price_pln_t'])} PLN/t. Zakres: niski = 0,5×, wysoki = 1,5× efekt bazowy.</p>
+{_vegetation_table(r["vegetation"])}
+
+<h2>5. Koszty</h2>
+{_cost_table_html(r)}
+
+<h2>6. Zbiorniki</h2>
+<table><tr><th>Priorytet</th><th>Klasa suszy</th><th>Powierzchnia [ha]</th><th>Pojemność [m³]</th>
+<th>R wilgoci [m]</th><th>R mikroklimatu [m]</th><th>Parowanie [m³/rok]</th><th>Koszt średni [PLN]</th></tr>
+{_reservoir_rows_html(reservoirs)}</table>
+
+<h2>7. Ocena syntetyczna</h2>
+<p>Spełnione kryteria: <b>{ver['passed']} z {ver['total']}</b>.</p><ul>{_criteria_html(ver)}</ul>
+<p class="meta">{escape(ver['note'])}</p>
+
+{_closing_html()}"""
 
 
 def write_html(path: str, result: dict, region_label: str = "Obszar badań", params: dict = None) -> str:

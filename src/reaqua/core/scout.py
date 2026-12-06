@@ -126,16 +126,7 @@ def size_reservoir(drought_window_km2: float, p: dict) -> tuple:
     return area, area * 10_000.0 * p["depth_m"]
 
 
-def run_scout(drought: np.ndarray, grid: Grid, params: dict = None) -> dict:
-    """Select reservoir candidates from a drought-class raster.
-
-    Returns {"reservoirs": [Reservoir], "density": coarse density, "message": str | None}.
-    """
-    p = merge(params)
-    factor = max(1, int(round(p["analysis_cell_m"] / grid.px_w)))
-    cell_m = factor * grid.px_w
-    cell_km2 = (factor * grid.px_w) * (factor * grid.px_h) / 1e6
-
+def _density_fields(drought: np.ndarray, p: dict, factor: int, cell_m: float) -> tuple:
     lut = np.zeros(256, dtype=np.float32)
     for cls, weight in CLASS_WEIGHTS.items():
         if cls >= p["min_class"]:
@@ -143,33 +134,26 @@ def run_scout(drought: np.ndarray, grid: Grid, params: dict = None) -> dict:
     weighted = block_mean(lut[drought], factor)
     in_drought = ((drought >= p["min_class"]) & (drought <= 3)).astype(np.float32)
     frac = block_mean(in_drought, factor)
-
     density = gaussian_filter(weighted, sigma=max(1.0, p["sigma_m"] / cell_m))
-    peak = float(density.max())
-    if peak <= 0:
-        return {"reservoirs": [], "density": density, "message": "Brak pikseli suszy spełniających kryteria."}
-    density = (density / peak).astype(np.float32)
+    return weighted, frac, density
 
+
+def _zone_layout(density: np.ndarray, weighted: np.ndarray, p: dict, cell_km2: float) -> tuple:
     nr, nc = density.shape
     n_zones = int(p["n_zones"])
     zone_of = (np.minimum(np.arange(nr) * n_zones // nr, n_zones - 1)[:, None] * n_zones
                + np.minimum(np.arange(nc) * n_zones // nc, n_zones - 1)[None, :])
     qualifying = (weighted > 0) & (density >= p["min_density"])
-    if not qualifying.any():
-        return {"reservoirs": [], "density": density,
-                "message": "Żadna komórka nie spełnia progu gęstości. Obniż minimalną gęstość lub klasę suszy."}
     zone_weights = {}
     for z in np.unique(zone_of[qualifying]):
         sel = qualifying & (zone_of == z)
         zone_weights[int(z)] = float(weighted[sel].sum() * cell_km2 * 1e6)
+    return zone_of, qualifying, zone_weights
 
-    picks = select_points(density, qualifying, zone_weights, zone_of, int(p["max_points"]),
-                          p["min_distance_m"] / cell_m)
-    if not picks:
-        return {"reservoirs": [], "density": density,
-                "message": "Kandydaci zostali odrzuceni przez minimalną odległość między punktami."}
 
-    picks.sort(key=lambda t: -t[2])
+def _build_reservoirs(picks: list, drought: np.ndarray, grid: Grid, frac: np.ndarray, p: dict,
+                      factor: int, cell_m: float, cell_km2: float) -> list:
+    nr, nc = frac.shape
     half = max(1, int(round(p["window_radius_m"] / cell_m)))
     reservoirs = []
     for priority, (r, c, dens, zone) in enumerate(picks, start=1):
@@ -187,10 +171,46 @@ def run_scout(drought: np.ndarray, grid: Grid, params: dict = None) -> dict:
             cost_min_pln=cost["min"], cost_mid_pln=cost["mid"], cost_max_pln=cost["max"],
             r_moist_m=radii["r_moist_m"], r_micro_m=radii["r_micro_m"],
         ))
+    return reservoirs
+
+
+def _attach_wgs84(reservoirs: list, grid: Grid) -> None:
     if io.BACKEND is not None and grid.wkt:
         lon, lat = io.to_wgs84([r.x for r in reservoirs], [r.y for r in reservoirs], grid.wkt)
         for res, lo, la in zip(reservoirs, lon, lat):
             res.lon, res.lat = float(lo), float(la)
+
+
+def run_scout(drought: np.ndarray, grid: Grid, params: dict = None) -> dict:
+    """Select reservoir candidates from a drought-class raster.
+
+    Returns {"reservoirs": [Reservoir], "density": coarse density, "message": str | None}.
+    """
+    p = merge(params)
+    factor = max(1, int(round(p["analysis_cell_m"] / grid.px_w)))
+    cell_m = factor * grid.px_w
+    cell_km2 = (factor * grid.px_w) * (factor * grid.px_h) / 1e6
+
+    weighted, frac, density = _density_fields(drought, p, factor, cell_m)
+    peak = float(density.max())
+    if peak <= 0:
+        return {"reservoirs": [], "density": density, "message": "Brak pikseli suszy spełniających kryteria."}
+    density = (density / peak).astype(np.float32)
+
+    zone_of, qualifying, zone_weights = _zone_layout(density, weighted, p, cell_km2)
+    if not qualifying.any():
+        return {"reservoirs": [], "density": density,
+                "message": "Żadna komórka nie spełnia progu gęstości. Obniż minimalną gęstość lub klasę suszy."}
+
+    picks = select_points(density, qualifying, zone_weights, zone_of, int(p["max_points"]),
+                          p["min_distance_m"] / cell_m)
+    if not picks:
+        return {"reservoirs": [], "density": density,
+                "message": "Kandydaci zostali odrzuceni przez minimalną odległość między punktami."}
+
+    picks.sort(key=lambda t: -t[2])
+    reservoirs = _build_reservoirs(picks, drought, grid, frac, p, factor, cell_m, cell_km2)
+    _attach_wgs84(reservoirs, grid)
     return {"reservoirs": reservoirs, "density": density, "message": None}
 
 

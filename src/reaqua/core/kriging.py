@@ -112,6 +112,45 @@ def _upsample(coarse: np.ndarray, rows: np.ndarray, cols: np.ndarray, nr: int, n
     return np.clip(full, 0.0, 1.0).astype(np.float32)
 
 
+def _krige_full(grid: Grid, obs_xy: np.ndarray, obs_val: np.ndarray, az: float, r_major: float, r_minor: float,
+                nugget: float, kind: str, max_grid: int) -> np.ndarray:
+    step = max(1, int(np.ceil(max(grid.nrows, grid.ncols) / max_grid)))
+    rows = np.unique(np.append(np.arange(0, grid.nrows, step), grid.nrows - 1))
+    cols = np.unique(np.append(np.arange(0, grid.ncols, step), grid.ncols - 1))
+    xs = grid.gt[0] + (cols + 0.5) * grid.gt[1]
+    ys = grid.gt[3] + (rows + 0.5) * grid.gt[5]
+    gx, gy = np.meshgrid(xs, ys)
+    coarse = krige(obs_xy, obs_val, gx, gy, az, r_major, r_minor, nugget, kind)
+    return _upsample(coarse, rows, cols, grid.nrows, grid.ncols)
+
+
+def _combine(mode: str, analytic: np.ndarray, kriged: np.ndarray) -> np.ndarray:
+    if mode == "analytic":
+        mitigation = analytic
+    elif mode == "kriging":
+        mitigation = kriged
+    elif mode == "mean":
+        mitigation = (analytic + kriged) / 2.0
+    else:
+        mitigation = np.maximum(analytic, kriged)
+    return mitigation.astype(np.float32)
+
+
+def _residual_risk(drought: np.ndarray, mitigation: np.ndarray) -> np.ndarray:
+    residual = np.full(drought.shape, -9999.0, dtype=np.float32)
+    valid = drought != NODATA_CLASS
+    residual[valid] = (drought[valid].clip(0, 3) / 3.0) * (1.0 - mitigation[valid])
+    return residual
+
+
+def _drought_coverage(drought: np.ndarray, mitigation: np.ndarray) -> tuple:
+    in_drought = (drought >= 1) & (drought <= 3)
+    n_drought = int(in_drought.sum())
+    if not n_drought:
+        return 0.0, 0.0
+    return float((mitigation[in_drought] > 0.20).sum() / n_drought * 100.0), float(mitigation[in_drought].mean())
+
+
 def run_kriging(grid: Grid, drought: np.ndarray, reservoirs: list, params: dict = None) -> dict:
     """Compute analytic, kriged, combined mitigation and residual drought risk rasters."""
     p = merge(params)
@@ -138,40 +177,16 @@ def run_kriging(grid: Grid, drought: np.ndarray, reservoirs: list, params: dict 
 
     obs_xy = np.vstack([np.array([[r.x, r.y] for r in reservoirs]), stations])
     obs_val = np.concatenate([[_weight(r) for r in reservoirs], np.zeros(len(stations))])
+    kriged = _krige_full(grid, obs_xy, obs_val, az, r_major, r_minor, nugget, kind, p["max_grid"])
 
-    step = max(1, int(np.ceil(max(grid.nrows, grid.ncols) / p["max_grid"])))
-    rows = np.unique(np.append(np.arange(0, grid.nrows, step), grid.nrows - 1))
-    cols = np.unique(np.append(np.arange(0, grid.ncols, step), grid.ncols - 1))
-    xs = grid.gt[0] + (cols + 0.5) * grid.gt[1]
-    ys = grid.gt[3] + (rows + 0.5) * grid.gt[5]
-    gx, gy = np.meshgrid(xs, ys)
-    coarse = krige(obs_xy, obs_val, gx, gy, az, r_major, r_minor, nugget, kind)
-    kriged = _upsample(coarse, rows, cols, grid.nrows, grid.ncols)
-
-    mode = p["combine"]
-    if mode == "analytic":
-        mitigation = analytic
-    elif mode == "kriging":
-        mitigation = kriged
-    elif mode == "mean":
-        mitigation = (analytic + kriged) / 2.0
-    else:
-        mitigation = np.maximum(analytic, kriged)
-    mitigation = mitigation.astype(np.float32)
-
-    in_drought = (drought >= 1) & (drought <= 3)
-    residual = np.full(drought.shape, -9999.0, dtype=np.float32)
-    valid = drought != NODATA_CLASS
-    residual[valid] = (drought[valid].clip(0, 3) / 3.0) * (1.0 - mitigation[valid])
-    n_drought = int(in_drought.sum())
-    coverage = float((mitigation[in_drought] > 0.20).sum() / n_drought * 100.0) if n_drought else 0.0
-    mean_mit = float(mitigation[in_drought].mean()) if n_drought else 0.0
+    mitigation = _combine(p["combine"], analytic, kriged)
+    coverage, mean_mit = _drought_coverage(drought, mitigation)
 
     return {
         "analytic": analytic,
         "kriging": kriged,
         "mitigation": mitigation,
-        "residual": residual,
+        "residual": _residual_risk(drought, mitigation),
         "stats": {
             "n_reservoirs": len(reservoirs),
             "n_stations": int(len(stations)),

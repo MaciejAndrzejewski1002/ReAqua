@@ -104,57 +104,47 @@ def verdict(mci: float, mei: float, n: int, volume_m3: float) -> dict:
     }
 
 
-def compute_regional(reservoirs: list, grid: Grid, drought: np.ndarray, mitigation: np.ndarray = None,
-                     params: dict = None, mitigation_source: str = None) -> dict:
-    p = merge(params)
-    if not reservoirs:
-        raise ValueError("Brak zbiorników.")
-    n = len(reservoirs)
+def _drought_areas(grid: Grid, drought: np.ndarray, p: dict) -> dict:
     valid = drought != NODATA_CLASS
     in_drought = (drought >= 1) & (drought <= 3)
     px_ha = grid.px_area_m2 / 10_000.0
     valid_ha = float(valid.sum() * px_ha)
-    region_km2 = p["region_area_km2"] if p["region_area_km2"] > 0 else valid_ha / 100.0
-    drought_ha = float(in_drought.sum() * px_ha)
-    severe_ha = float((drought == 3).sum() * px_ha)
-    mod_sev_ha = float(((drought >= 2) & (drought <= 3)).sum() * px_ha)
+    return {
+        "px_ha": px_ha,
+        "in_drought": in_drought,
+        "region_km2": p["region_area_km2"] if p["region_area_km2"] > 0 else valid_ha / 100.0,
+        "drought_ha": float(in_drought.sum() * px_ha),
+        "severe_ha": float((drought == 3).sum() * px_ha),
+        "mod_sev_ha": float(((drought >= 2) & (drought <= 3)).sum() * px_ha),
+    }
 
-    if mitigation is None:
-        mitigation = analytic_field(grid, reservoirs, p)
-        mitigation_source = "model analityczny"
-    else:
-        mitigation_source = mitigation_source or "raster mitygacji"
 
+def _buffer_areas(grid: Grid, reservoirs: list, in_drought: np.ndarray, px_ha: float) -> dict:
     moist = buffer_mask(grid, reservoirs, lambda r: r.r_moist_m)
     micro = buffer_mask(grid, reservoirs, lambda r: r.r_micro_m)
     asa = buffer_mask(grid, reservoirs, lambda r: max(r.r_moist_m, 0.5 * r.r_micro_m))
-    moist_ha = float(moist.sum() * px_ha)
-    micro_ha = float(micro.sum() * px_ha)
-    moist_in_drought_ha = float((moist & in_drought).sum() * px_ha)
-    asa_drought_ha = float((asa & in_drought).sum() * px_ha)
+    return {
+        "moist_ha": float(moist.sum() * px_ha),
+        "micro_ha": float(micro.sum() * px_ha),
+        "moist_in_drought_ha": float((moist & in_drought).sum() * px_ha),
+        "asa_drought_ha": float((asa & in_drought).sum() * px_ha),
+    }
 
-    mci = min(100.0, moist_in_drought_ha / max(drought_ha, 1e-9) * 100.0) if drought_ha else 0.0
-    hsri = (1.0 - math.exp(-LAMBDA_HEAT * mci / 100.0)) * 100.0
-    total_area_ha = sum(r.area_ha for r in reservoirs)
-    total_volume = sum(r.volume_m3 for r in reservoirs)
-    ari = total_area_ha * 10_000.0 / max(region_km2, 1e-9)
 
-    if drought_ha:
-        mean_mit = float(mitigation[in_drought].mean())
-        coverage = float((mitigation[in_drought] > 0.20).mean() * 100.0)
-        cls = drought[in_drought].astype(np.float32)
-        dr_before = float(cls.mean())
-        dr_after = float((cls * (1.0 - mitigation[in_drought])).mean())
-    else:
-        mean_mit = coverage = dr_before = dr_after = 0.0
-    mei = mean_mit * 100.0
-    reduction = (dr_before - dr_after) / dr_before * 100.0 if dr_before > 0 else 0.0
+def _mitigation_stats(drought: np.ndarray, in_drought: np.ndarray, mitigation: np.ndarray) -> dict:
+    if not in_drought.any():
+        return {"mean_mit": 0.0, "coverage": 0.0, "dr_before": 0.0, "dr_after": 0.0}
+    values = mitigation[in_drought]
+    cls = drought[in_drought].astype(np.float32)
+    return {
+        "mean_mit": float(values.mean()),
+        "coverage": float((values > 0.20).mean() * 100.0),
+        "dr_before": float(cls.mean()),
+        "dr_after": float((cls * (1.0 - values)).mean()),
+    }
 
-    price = crop_price(p["crop"])
-    veg = vegetation_scenarios(n, total_volume / n, moist_ha, micro_ha, asa_drought_ha, mci, region_km2,
-                               price, p["crop_fraction"])
-    balance = water_balance(reservoirs, p)
 
+def _economics(reservoirs: list, p: dict, moist_in_drought_ha: float) -> dict:
     total_cost = {k: sum(getattr(r, f"cost_{k}_pln") for r in reservoirs) for k in ("min", "mid", "max")}
     if total_cost["mid"] == 0:
         total_cost = costs.total_cost([r.area_ha for r in reservoirs], waterproofing=p["waterproofing"],
@@ -165,48 +155,103 @@ def compute_regional(reservoirs: list, grid: Grid, drought: np.ndarray, mitigati
         annual = p["drought_aid_pln_ha"] * moist_in_drought_ha * p["drought_freq"]
         savings = {"annual_pln": round(annual),
                    "payback_years": round(total_cost["mid"] / annual, 1) if annual > 0 else None}
+    return {"total_cost": total_cost, "cost_per_ha": cost_per_ha, "savings": savings}
 
-    per_reservoir = []
-    for r in reservoirs:
-        per_reservoir.append({
-            "priority": r.priority, "drought_class": r.drought_class, "area_ha": round(r.area_ha, 2),
-            "volume_m3": round(r.volume_m3), "r_moist_m": round(r.r_moist_m), "r_micro_m": round(r.r_micro_m),
-            "evaporation_m3": round(p["kc_water"] * r.area_ha * 10_000.0 * p["et0_mm"] / 1000.0),
-            "cost_mid_pln": round(r.cost_mid_pln), "lon": r.lon, "lat": r.lat,
-        })
+
+def _per_reservoir_rows(reservoirs: list, p: dict) -> list:
+    return [{
+        "priority": r.priority, "drought_class": r.drought_class, "area_ha": round(r.area_ha, 2),
+        "volume_m3": round(r.volume_m3), "r_moist_m": round(r.r_moist_m), "r_micro_m": round(r.r_micro_m),
+        "evaporation_m3": round(p["kc_water"] * r.area_ha * 10_000.0 * p["et0_mm"] / 1000.0),
+        "cost_mid_pln": round(r.cost_mid_pln), "lon": r.lon, "lat": r.lat,
+    } for r in reservoirs]
+
+
+def _area_fields(areas: dict, buf: dict) -> dict:
+    return {
+        "drought_ha": round(areas["drought_ha"], 1),
+        "severe_ha": round(areas["severe_ha"], 1),
+        "mod_sev_ha": round(areas["mod_sev_ha"], 1),
+        "moist_ha": round(buf["moist_ha"], 1),
+        "micro_ha": round(buf["micro_ha"], 1),
+        "moist_in_drought_ha": round(buf["moist_in_drought_ha"], 1),
+        "asa_drought_ha": round(buf["asa_drought_ha"], 1),
+    }
+
+
+def _mitigation_fields(mit: dict) -> dict:
+    before, after = mit["dr_before"], mit["dr_after"]
+    return {
+        "mei": round(mit["mean_mit"] * 100.0, 1),
+        "coverage_pct": round(mit["coverage"], 1),
+        "dr_before": round(before, 3),
+        "dr_after": round(after, 3),
+        "dr_reduction_pct": round((before - after) / before * 100.0 if before > 0 else 0.0, 1),
+    }
+
+
+def _context_fields(p: dict) -> dict:
+    return {"soil": p["soil_type"], "wind_speed_ms": p["wind_speed_ms"], "wind_direction": p["wind_direction"]}
+
+
+def _economic_fields(p: dict, price: float, econ: dict) -> dict:
+    cost_per_ha = econ["cost_per_ha"]
+    return {
+        "crop": p["crop"],
+        "crop_price_pln_t": price,
+        "cost": {k: round(v) for k, v in econ["total_cost"].items()},
+        "cost_per_ha_pln": round(cost_per_ha) if cost_per_ha else None,
+        "savings": econ["savings"],
+    }
+
+
+def compute_regional(reservoirs: list, grid: Grid, drought: np.ndarray, mitigation: np.ndarray = None,
+                     params: dict = None, mitigation_source: str = None) -> dict:
+    p = merge(params)
+    if not reservoirs:
+        raise ValueError("Brak zbiorników.")
+    n = len(reservoirs)
+    areas = _drought_areas(grid, drought, p)
+    in_drought = areas["in_drought"]
+    drought_ha = areas["drought_ha"]
+    region_km2 = areas["region_km2"]
+
+    if mitigation is None:
+        mitigation = analytic_field(grid, reservoirs, p)
+        mitigation_source = "model analityczny"
+    else:
+        mitigation_source = mitigation_source or "raster mitygacji"
+
+    buf = _buffer_areas(grid, reservoirs, in_drought, areas["px_ha"])
+    moist_in_drought_ha = buf["moist_in_drought_ha"]
+    mci = min(100.0, moist_in_drought_ha / max(drought_ha, 1e-9) * 100.0) if drought_ha else 0.0
+    total_area_ha = sum(r.area_ha for r in reservoirs)
+    total_volume = sum(r.volume_m3 for r in reservoirs)
+
+    mit = _mitigation_stats(drought, in_drought, mitigation)
+    mei = mit["mean_mit"] * 100.0
+
+    price = crop_price(p["crop"])
+    veg = vegetation_scenarios(n, total_volume / n, buf["moist_ha"], buf["micro_ha"], buf["asa_drought_ha"],
+                               mci, region_km2, price, p["crop_fraction"])
+    econ = _economics(reservoirs, p, moist_in_drought_ha)
 
     return {
         "n_reservoirs": n,
         "region_km2": round(region_km2, 1),
         "total_area_ha": round(total_area_ha, 2),
         "total_volume_m3": round(total_volume),
-        "ari": round(ari, 2),
+        "ari": round(total_area_ha * 10_000.0 / max(region_km2, 1e-9), 2),
         "retention_mm": round(total_volume / max(region_km2, 1e-9) / 1000.0, 2),
-        "drought_ha": round(drought_ha, 1),
-        "severe_ha": round(severe_ha, 1),
-        "mod_sev_ha": round(mod_sev_ha, 1),
-        "moist_ha": round(moist_ha, 1),
-        "micro_ha": round(micro_ha, 1),
-        "moist_in_drought_ha": round(moist_in_drought_ha, 1),
-        "asa_drought_ha": round(asa_drought_ha, 1),
+        **_area_fields(areas, buf),
         "mci": round(mci, 1),
-        "hsri": round(hsri, 1),
-        "mei": round(mei, 1),
-        "coverage_pct": round(coverage, 1),
-        "dr_before": round(dr_before, 3),
-        "dr_after": round(dr_after, 3),
-        "dr_reduction_pct": round(reduction, 1),
+        "hsri": round((1.0 - math.exp(-LAMBDA_HEAT * mci / 100.0)) * 100.0, 1),
+        **_mitigation_fields(mit),
         "mitigation_source": mitigation_source,
-        "balance": balance,
+        "balance": water_balance(reservoirs, p),
         "vegetation": veg,
-        "crop": p["crop"],
-        "crop_price_pln_t": price,
-        "cost": {k: round(v) for k, v in total_cost.items()},
-        "cost_per_ha_pln": round(cost_per_ha) if cost_per_ha else None,
-        "savings": savings,
-        "per_reservoir": per_reservoir,
+        **_economic_fields(p, price, econ),
+        "per_reservoir": _per_reservoir_rows(reservoirs, p),
         "verdict": verdict(mci, mei, n, total_volume),
-        "soil": p["soil_type"],
-        "wind_speed_ms": p["wind_speed_ms"],
-        "wind_direction": p["wind_direction"],
+        **_context_fields(p),
     }
