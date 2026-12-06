@@ -1,0 +1,31 @@
+id	osoba	plan_start	plan_koniec	faktycznie	godziny_szacunek
+T01	Maciej Andrzejewski	2026-10-01	2026-10-10	2026-11-19	8
+T02	Maciej Andrzejewski	2026-10-06	2026-10-24	2026-11-19	16
+T03	Kacper Mikołajczyk	2026-10-13	2026-10-31	2026-11-19	14
+T04	Weronika Zator	2026-10-15	2026-11-03	2026-11-19	14
+T05	Tomasz Szulski	2026-10-20	2026-11-07	2026-11-19	10
+T06	Tomasz Szulski	2026-10-27	2026-11-14	2026-11-19	12
+T07	Tomasz Szulski	2026-11-03	2026-11-17	2026-11-19	12
+T08	Kacper Mikołajczyk	2026-10-02	2026-10-09	2026-11-19	4
+T09	Kacper Mikołajczyk	2026-11-04	2026-11-14	2026-11-19	8
+T10	Maciej Andrzejewski	2026-11-10	2026-11-17	2026-11-19	6
+T11	Weronika Zator	2026-11-04	2026-11-20	2026-11-19	10
+T12	Maciej Andrzejewski	2026-10-20	2026-11-14	2026-11-19	20
+T13	Weronika Zator	2026-11-23	2026-12-03		8
+T14	Tomasz Szulski	2026-11-15	2026-11-21	2026-12-06	4
+T15	Maciej Andrzejewski	2026-11-12	2026-11-16	2026-11-19	2
+T16	Maciej Andrzejewski	2026-11-16	2026-11-20	2026-11-19	2
+T17	Maciej Andrzejewski	2026-11-12	2026-11-16	2026-11-19	2
+T18	Maciej Andrzejewski	2026-11-16	2026-11-21	2026-11-19	4
+T19	Weronika Zator	2026-11-19	2026-12-08		6
+T20	Maciej Andrzejewski	2026-11-18	2026-11-23	2026-11-19	3
+T21	Maciej Andrzejewski	2026-11-20	2026-11-27	2026-12-06	3
+T22	Maciej Andrzejewski	2026-11-20	2026-12-08		10
+T23	Weronika Zator	2026-11-19	2026-11-24	2026-12-06	2
+T24	Kacper Mikołajczyk	2026-11-16	2026-12-04		8
+T25	Maciej Andrzejewski	2026-11-23	2026-12-04	2026-12-06	8
+T26	Maciej Andrzejewski	2026-11-30	2026-12-07		8
+T27	Maciej Andrzejewski	2026-12-01	2026-12-07		4
+T28	Maciej Andrzejewski	2026-12-07	2026-12-08		4
+T29	Tomasz Szulski	2026-11-04	2026-11-14	2026-11-19	8
+T30	Kacper Mikołajczyk	2026-11-23	2026-12-02		4
