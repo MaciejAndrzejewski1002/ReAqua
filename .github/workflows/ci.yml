@@ -41,6 +41,19 @@ jobs:
           docker run --rm reaqua:ci sh -c
           "python -m reaqua submit --folder data/sample --inbox /tmp/in &&
           python -m reaqua worker --inbox /tmp/in --output /tmp/out --db /tmp/q.gpkg --once"
+      - name: Test docker compose (seed, worker, web)
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && break; sleep 3; done
+          curl -fsS http://localhost:8000/health
+          curl -fsS "http://localhost:8000/api/reservoirs?format=geojson" | python -c "import json,sys; d=json.load(sys.stdin); assert d['features']; print(len(d['features']), 'zbiorników')"
+          curl -fsS http://localhost:8000/ | grep -q "ReAqua"
+      - name: Logi docker compose przy błędzie
+        if: failure()
+        run: docker compose logs
+      - name: Zatrzymanie docker compose
+        if: always()
+        run: docker compose down -v
 
   plugin:
     runs-on: ubuntu-latest
