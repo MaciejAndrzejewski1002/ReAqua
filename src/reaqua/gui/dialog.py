@@ -25,8 +25,8 @@ from . import jobs
 from .widgets import FolderPicker, ParamForm, PathPicker, PointLayerPicker
 
 STEP_LABELS = (
-    ("scout", "Scout - klasyfikacja suszy i lokalizacja zbiorników"),
-    ("kriging", "Kriging - zasięg mitygacji i ryzyko resztkowe"),
+    ("scout", "Scout - klasyfikacja suszy i lokalizacja zbiornikow"),
+    ("kriging", "Kriging - zasięg mitygacji i ryzyko"),
     ("report", "Raport - bilans, roślinność, koszty (HTML), zapis do bazy"),
 )
 BAND_ROLES = (
@@ -42,7 +42,7 @@ BAND_ROLES = (
 class ReAquaDialog(QDialog):
     def __init__(self, parent=None, steps=("scout", "kriging", "report"), preset=None):
         super().__init__(parent)
-        self.setWindowTitle(f"ReAqua {__version__} - małą retencją przeciw suszy")
+        self.setWindowTitle(f"ReAqua {__version__} - mala retencja przeciw suszy")
         self.setMinimumWidth(760)
         self._build(steps)
         self.apply_preset(preset or {})
@@ -50,7 +50,7 @@ class ReAquaDialog(QDialog):
 
     def _build(self, steps):
         root = QVBoxLayout(self)
-        header = QLabel("<b>ReAqua</b> - lokalizacja zbiorników małej retencji, kriging zasięgu oddziaływania i raport regionalny")
+        header = QLabel("<b>ReAqua</b> - lokalizacja zbiornikow malej retencji, kriging zasiegu i raport regionalny")
         header.setWordWrap(True)
         root.addWidget(header)
 
@@ -101,7 +101,7 @@ class ReAquaDialog(QDialog):
         root.addWidget(self.progress)
         buttons = QHBoxLayout()
         buttons.addStretch()
-        self.run_btn = QPushButton("Uruchom analizę")
+        self.run_btn = QPushButton("Uruchom analize")
         self.close_btn = QPushButton("Zamknij")
         self.close_btn.clicked.connect(self.reject)
         buttons.addWidget(self.run_btn)
