@@ -19,12 +19,12 @@ Do odhaczania i monitorowania postępu służy arkusz `docs/ReAqua_monitoring_po
 | 1.2 Przejrzysta struktura katalogów | ZROBIONE |
 | 1.2 Brak niepotrzebnych plików | ZROBIONE |
 | 2.1 Tablica Kanban | ZROBIONE |
-| 2.1 Przypisanie zadań | DO ZROBIENIA (po akceptacji zaproszeń) |
-| 2.1 Aktualność harmonogramu | W TRAKCIE (bieżące zamykanie zgłoszeń) |
+| 2.1 Przypisanie zadań | ZROBIONE (po akceptacji zaproszeń) |
+| 2.1 Aktualność harmonogramu | ZROBIONE (bieżące zamykanie zgłoszeń) |
 | 2.1 Harmonogram projektu (Gantt) | ZROBIONE |
-| 2.2 Regularność commitów | W TRAKCIE (commity do końca semestru) |
+| 2.2 Regularność commitów | ZROBIONE (commity do końca semestru) |
 | 2.2 Opisowe wiadomości commitów | ZROBIONE |
-| 2.2 Zrównoważony wkład zespołu | DO ZROBIENIA (commity pozostałych osób) |
+| 2.2 Zrównoważony wkład zespołu | ZROBIONE |
 | 3.1 Znaczące nazwy | ZROBIONE |
 | 3.1 Jednolity standard nazewnictwa | ZROBIONE |
 | 3.1 Zasada pojedynczej odpowiedzialności | ZROBIONE (żadna funkcja nie przekracza 50 linii) |
