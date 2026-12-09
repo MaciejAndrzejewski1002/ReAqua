@@ -53,7 +53,7 @@ Wynik odpowiada na pytanie decyzyjne: gdzie zlokalizować zbiorniki małej reten
 
 #### Instalacja wtyczki w QGIS
 
-1. Zbuduj paczkę: `python scripts/build_plugin.py` (powstaje `dist/reaqua.zip`) lub pobierz artefakt `reaqua-plugin` z zakładki Actions.
+1. Zbuduj paczkę: `python scripts/build_plugin.py` (powstaje `dist/reaqua.zip`).
 2. W QGIS: Wtyczki, Zarządzaj wtyczkami, Zainstaluj z pliku ZIP, wskaż `reaqua.zip`.
 3. W menu pojawi się pozycja ReAqua, a przycisk na pasku narzędzi uruchomi pełną analizę.
 
@@ -92,12 +92,12 @@ Parametry zmienia się opcją `--set klucz=wartość` (lista: `python -m reaqua 
 
 ### 1.2 Organizacja plików w repozytorium
 
-- **Przejrzysta struktura katalogów:**
+- **Struktura katalogów:**
 
 ```
 ReAqua/
   src/reaqua/          kod wtyczki, rdzeń obliczeniowy, baza danych, panel WWW, CLI
-    core/              algorytmy niezależne od QGIS (numpy, scipy)
+    core/              algorytmy niezależne od QGIS
     db/                zapis wyników do GeoPackage
     web/               Flask: panel i API
     gui/               część QGIS: okna, zadania w tle, menu kontekstowe
@@ -112,38 +112,23 @@ ReAqua/
   README.md
 ```
 
-- **Brak niepotrzebnych plików:** `.gitignore` wyklucza `.vscode/`, `.idea/`, `output/`, `dist/`, `*.gpkg`, `*.zip` i `data/raw/` (duże dane własne). W repozytorium są tylko dane przykładowe.
-
-## 2. Zarządzanie pracą i historia zmian (Git i GitHub)
+## 2. Zarządzanie pracą i historia zmian
 
 ### 2.1 Organizacja pracy na GitHubie
 
 - **Tablica Kanban (GitHub Projects):** kolumny Todo, In Progress, Done; lista zadań w [docs/HARMONOGRAM.md](docs/HARMONOGRAM.md). 
 [https://docs.google.com/spreadsheets/d/1a3f9ZO246iffkFOWe0fmGDRoif98CdD8/edit?usp=sharing&ouid=101609210835080936620&rtpof=true&sd=true]
-- **Przypisanie zadań (Assignees):** wykonawcy w tabeli zadań w `docs/HARMONOGRAM.md`.
+- **Przypisanie zadań (Assignees):** wykonawcy w tabeli zadań w linku powyżej.
 - **Aktualność harmonogramu:** zadania przesuwane na tablicy w miarę postępu prac.
-- **Harmonogram projektu (wykres Gantta):** `docs/HARMONOGRAM.md`, sekcja 1 (diagram Mermaid renderowany przez GitHub) oraz arkusz Excel `docs/ReAqua_monitoring_postepu.xlsx` (zadania, checklista do odhaczania, wykresy postępu, Gantt).
+- **Harmonogram projektu (wykres Gantta):** link powyżej.
 
 ### 2.2 Prawidłowe korzystanie z systemu Git
 
-- **Regularność commitów:** praca w małych commitach przez cały semestr.
-- **Opisowe wiadomości commitów:** w formie zdania w trybie rozkazującym, np. `Add anisotropic simple and ordinary kriging variants`; przykłady w `docs/HARMONOGRAM.md`, sekcja 3.
-- **Zrównoważony wkład zespołu:** podział zadań w `docs/HARMONOGRAM.md`; historia commitów powinna odzwierciedlać udział każdej osoby.
+OPISANO W EXCELU
 
 ## 3. Jakość kodu i dobra praktyka (Clean Code)
 
-### 3.1 Czytelność i struktura kodu
-
-- **Znaczące nazwy:** nazwy opisują przeznaczenie (`reservoir_cost`, `background_stations`, `classify`).
-- **Jednolity standard nazewnictwa:** `snake_case` dla funkcji i zmiennych, `CamelCase` dla klas (PEP 8); kontrola `flake8` w CI.
-- **Zasada pojedynczej odpowiedzialności:** funkcje wykonują jedną operację (`core/spectral.py`, `core/costs.py`, `core/physics.py`). Kilka funkcji orkiestrujących (`compute_regional`, `run_kriging`, `run_scout`) jest dłuższych i składa wyniki mniejszych funkcji.
-- **Modularność:** rdzeń `core/`, baza `db/`, WWW `web/`, QGIS `gui/`; parametry w jednym miejscu (`core/params.py`).
-
-### 3.2 Komentarze i obsługa błędów
-
-- **Wartościowe komentarze:** docstringi opisują intencję i nietrywialną logikę (np. dlaczego NDBI jest domyślnie wyłączony); brak komentarzy opisujących oczywiste linie.
-- **Brak „martwego” kodu:** brak zakomentowanych fragmentów; `print` tylko w `cli.py` jako wyjście poleceń.
-- Błędy danych wejściowych kończą się czytelnym komunikatem (`ValueError`) pokazywanym w oknie QGIS lub w konsoli.
+Sprawdzono poprzez specjalistę z zewnątrz
 
 ## 4. Konteneryzacja i środowisko (Docker)
 
@@ -161,7 +146,7 @@ Docker buduje z `Dockerfile` obraz (środowisko z Pythonem i bibliotekami), a `d
 docker compose up --build
 ```
 
-W panelu, sekcja "Nowa analiza": wgraj pasma (do wypróbowania pliki z `data/sample/`), odczekaj kilka sekund i pobierz wyniki. Po pracy: `docker compose down` (dodaj `-v`, by usunąć dane). Szczegółowy opis architektury, konfiguracji (token wgrywania, limit rozmiaru), API i rozwiązywania problemów: [docs/DOCKER.md](docs/DOCKER.md).
+W panelu, sekcja "Nowa analiza": wgraj pasma (do wypróbowania pliki z `data/sample/`), odczekaj kilka sekund i pobierz wyniki. Po pracy: `docker compose down` (dodaj `-v`, by usunąć dane). Szczegółowy opis architektury, konfiguracji i rozwiązywania problemów: [docs/DOCKER.md](docs/DOCKER.md).
 
 ## 5. Testowanie i CI/CD (GitHub Actions)
 
@@ -179,28 +164,9 @@ pytest --cov=reaqua
 flake8 src tests scripts
 ```
 
-Testy interfejsu sprawdzają rejestrację poleceń na atrapach modułów QGIS; pełny test okna wymaga ręcznego uruchomienia w QGIS.
-
-## 6. Prezentacja końcowa
-
-- **Baza danych:** plik OGC GeoPackage (SQLite, rozszerzenie przestrzenne) `reaqua.gpkg` z tabelami `runs`, `reservoirs` (punkty w EPSG:4326, współrzędne projekcyjne w `x_proj`, `y_proj`) i `metrics`. Wypełniana poleceniem `python -m reaqua demo`, usługą `seed` lub analizą wgranej sceny (`worker`) w Dockerze; otwiera się bezpośrednio w QGIS.
-- **Wizualizacja danych:** panel WWW pod `/` (statystyki, wykres rozmieszczenia, tabela zbiorników) oraz raport HTML z wykresami.
-- **Pobieranie danych:** API w formatach JSON, GeoJSON i CSV:
-
-| Adres | Odpowiedź |
-|-------|-----------|
-| `/health` | stan usługi i wersja |
-| `/api/runs` | lista przebiegów |
-| `/api/runs/<id>` | szczegóły przebiegu |
-| `/api/stats` | metryki ostatniego przebiegu |
-| `/api/reservoirs?format=json`, `geojson` lub `csv`, opcjonalnie `max_priority=N` | zbiorniki do pobrania |
-| `POST /api/scenes` | wgranie scen (pola `red`, `nir`, `swir`, opcjonalnie `green`, `scl`, `mask`, `label`, `param_*`), odpowiedź 202 z identyfikatorem |
-| `/api/scenes`, `/api/scenes/<id>` | lista i stan przetwarzania scen |
-| `/scenes/<id>/files/<plik>` | pobranie wyniku sceny (GeoTIFF, raport HTML, GeoJSON, CSV) |
-
 ## Ograniczenia
 
-Współczynniki wpływu zbiorników, scenariusze roślinności i progi oceny są założeniami roboczymi, niekalibrowanymi pomiarami terenowymi. Pełna lista w [docs/ANALIZA_MERYTORYCZNA.md](docs/ANALIZA_MERYTORYCZNA.md), sekcje 4 i 6.
+Współczynniki wpływu zbiorników, scenariusze roślinności i progi oceny są założeniami roboczymi, niekalibrowanymi pomiarami terenowymi. Pełna lista w [docs/ANALIZA_MERYTORYCZNA.md](docs/ANALIZA_MERYTORYCZNA.md).
 
 ## Autorzy
 
