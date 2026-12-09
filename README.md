@@ -122,7 +122,8 @@ ReAqua/
 
 ### 2.1 Organizacja pracy na GitHubie
 
-- **Tablica Kanban (GitHub Projects):** kolumny Todo, In Progress, Done; lista zadań do wprowadzenia w [docs/HARMONOGRAM.md](docs/HARMONOGRAM.md).
+- **Tablica Kanban (GitHub Projects):** kolumny Todo, In Progress, Done; lista zadań w [docs/HARMONOGRAM.md](docs/HARMONOGRAM.md). 
+[https://docs.google.com/spreadsheets/d/1a3f9ZO246iffkFOWe0fmGDRoif98CdD8/edit?usp=sharing&ouid=101609210835080936620&rtpof=true&sd=true]
 - **Przypisanie zadań (Assignees):** wykonawcy w tabeli zadań w `docs/HARMONOGRAM.md`.
 - **Aktualność harmonogramu:** zadania przesuwane na tablicy w miarę postępu prac.
 - **Harmonogram projektu (wykres Gantta):** `docs/HARMONOGRAM.md`, sekcja 1 (diagram Mermaid renderowany przez GitHub) oraz arkusz Excel `docs/ReAqua_monitoring_postepu.xlsx` (zadania, checklista do odhaczania, wykresy postępu, Gantt).
