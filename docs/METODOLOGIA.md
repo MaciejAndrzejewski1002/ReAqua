@@ -1,7 +1,5 @@
 # Metodologia
 
-Szczegółowe stałe i ich status (założenie robocze / wymaga weryfikacji) są w `ANALIZA_MERYTORYCZNA.md`, sekcja 4.
-
 ## 1. Klasyfikacja suszy
 
 Wskaźniki: NDVI = (NIR − RED)/(NIR + RED), NDMI = (NIR − SWIR)/(NIR + SWIR). Odbicie: Sentinel-2 (DN − 1000)/10000, Landsat C2 DN·2,75e-5 − 0,2.
