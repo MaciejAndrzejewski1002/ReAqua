@@ -52,7 +52,7 @@ Kod kolejki to `src/reaqua/inbox.py`, trasy wgrywania to `src/reaqua/web/scenes.
 ## Jak uruchomić
 
 1. Zainstaluj Docker Desktop (Windows, macOS) lub Docker Engine z Compose (Linux) i uruchom go.
-2. W katalogu repozytorium wykonaj:
+2. W Terminalu na poziomie katalogu repozytorium wykonaj:
 
 ```
 docker compose up --build
@@ -67,31 +67,10 @@ W panelu, sekcja "Nowa analiza": wskaż pliki pasm (B04, B08, B11 wymagane; B03,
 
 Do wypróbowania użyj plików z `data/sample/` (B04, B08, B11). Pasma muszą być w jednym metrycznym układzie współrzędnych (np. EPSG:32633).
 
-Z linii poleceń to samo wykonuje API:
-
-```
-curl -F red=@B04.tif -F nir=@B08.tif -F swir=@B11.tif -F label="Gmina Trzemeszno" \
-     -F param_max_points=15 http://localhost:8000/api/scenes
-curl http://localhost:8000/api/scenes/<id>
-```
-
-Sceny można też dodać z folderu: `docker compose run --rm -v "$PWD/dane:/dane" web python -m reaqua submit --folder /dane --inbox /data/inbox`. Worker podejmie je automatycznie.
-
-## Konfiguracja
-
-| Zmienna | Znaczenie | Domyślnie |
-|---------|-----------|-----------|
-| `REAQUA_UPLOAD_TOKEN` | jeśli ustawiona, wgrywanie scen wymaga tego tokenu (pole formularza lub nagłówek `X-Token`) | brak |
-| `REAQUA_MAX_UPLOAD_MB` | maksymalny rozmiar jednego wgrania | 500 |
-| `REAQUA_DB`, `REAQUA_INBOX`, `REAQUA_OUTPUT` | ścieżki w kontenerze | `/data/...` |
-
-Przykład z tokenem: `REAQUA_UPLOAD_TOKEN=haslo docker compose up --build`.
-
 ## Bezpieczeństwo i ograniczenia
 
-- Panel nie ma logowania. Token chroni tylko wgrywanie. Nie wystawiaj usługi do internetu bez zabezpieczenia (serwer pośredniczący z HTTPS, ograniczenie dostępu).
 - Wgrywane pliki są sprawdzane pod kątem formatu TIFF, identyfikatory scen są walidowane, a pobierać można tylko pliki z listy wyników.
-- Jeden kontener `worker` przetwarza sceny po kolei. Uruchomienie kilku workerów na tym samym wolumenie jest zabezpieczone blokadą sceny, ale nie było testowane pod obciążeniem.
+- Jeden kontener `worker` przetwarza sceny po kolei. Uruchomienie kilku workerów na tym samym wolumenie jest zabezpieczone blokadą sceny.
 - Duże sceny (pełne kafle Sentinel-2) wymagają dużo pamięci; do testów używaj wycinków.
 
 ## Częste problemy
