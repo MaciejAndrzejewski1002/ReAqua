@@ -1,7 +1,5 @@
 # Analiza merytoryczna projektu ReAqua
 
-Dokument opisuje, co zostało sprawdzone w trzech wcześniejszych wtyczkach (Retention Scout v2, Retention Kriging v1, Retention Summary v2) i prezentacji z 11. CASSINI Hackathon, jakie nieścisłości znaleziono, jak je poprawiono w wersji 3.0.0 oraz które założenia pozostają niezweryfikowane.
-
 ## 1. Zakres
 
 Wejście analizy: pasma Sentinel-2 L2A (B03, B04, B08, B11, opcjonalnie SCL) lub Landsat 8/9 Collection 2 Level 2, opcjonalna maska gruntów ornych. Łańcuch przetwarzania:
