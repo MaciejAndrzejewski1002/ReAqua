@@ -26,10 +26,6 @@ Pełne mapowanie z oceną każdego podpunktu: [docs/CHECKLISTA.md](docs/CHECKLIS
 
 ### 1.1 Konfiguracja podstawowa i plik README
 
-- **Nazwa repozytorium:** `ReAqua`.
-- **Uprawnienia dostępu:** wszyscy członkowie zespołu dodani jako współpracownicy (Settings, Collaborators): Maciej Andrzejewski, Weronika Zator, Kacper Mikołajczyk, Tomasz Szulski.
-- **Opis projektu:** ten plik. Cel, problem badawczy i wymogi uruchomieniowe poniżej.
-
 #### Cel i problem badawczy
 
 Susza rolnicza zmniejsza plony, a rozproszona retencja (małe zbiorniki o powierzchni ok. 2 ha) może łagodzić jej skutki lokalnie. ReAqua odpowiada na pytania:
