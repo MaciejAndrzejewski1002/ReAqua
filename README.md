@@ -208,6 +208,6 @@ Współczynniki wpływu zbiorników, scenariusze roślinności i progi oceny są
 
 ## Autorzy
 
-Zespół Hydronauts: Maciej Andrzejewski (lider), Weronika Zator, Kacper Mikołajczyk, Tomasz Szulski.
+Zespół Hydronauts: Maciej Andrzejewski, Weronika Zator, Kacper Mikołajczyk, Tomasz Szulski.
 
 Licencja: MIT (plik `LICENSE`).
