@@ -19,7 +19,7 @@ przeglądarka ──> web ──(zapisuje scenę)──> /data/inbox ──(czyt
 | `web` | panel WWW i API: formularz wgrywania scen, status przetwarzania, pobieranie wyników; port 8000 |
 | `worker` | w pętli sprawdza `/data/inbox`, analizuje nowe sceny (Scout, Kriging, Raport) i zapisuje wyniki do bazy i do `/data/output` |
 
-Web przyjmuje pliki szybko i od razu odpowiada, a ciężkie obliczenia robi osobny kontener. Dzięki temu strona nie zawiesza się podczas analizy, a `worker` można zatrzymać lub zrestartować bez utraty kolejki: scena w stanie `running` po restarcie wraca do kolejki.
+Web przyjmuje pliki szybko i od razu odpowiada, a ciężkie obliczenia robi osobny kontener. Dzięki temu strona nie zawiesza się podczas analizy, a `worker` można zatrzymać lub zrestartować bez utraty kolejki: scena w stanie `running` po restarcie powraca do kolejki.
 
 Wolumen `reaqua-data` jest wspólny dla wszystkich usług i przechowuje bazę, kolejkę scen i wyniki także po zatrzymaniu kontenerów.
 
