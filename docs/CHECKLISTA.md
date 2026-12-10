@@ -5,7 +5,7 @@ Legenda statusu:
 - DO ZROBIENIA: wymaga działania zespołu (GitHub, komputer z Dockerem lub QGIS); kroki podane poniżej.
 - CZĘŚCIOWO: spełnione w większości, opisano, co zostało.
 
-Do odhaczania i monitorowania postępu służy arkusz `docs/ReAqua_monitoring_postepu.xlsx` (arkusze Panel, Zadania, Checklista, Gantt).
+Do odhaczania i monitorowania postępu służy arkusz xlsx `docs/ReAqua_monitoring_postepu.xlsx` (arkusze Panel, Zadania, Checklista, Gantt).
 
 ## Podsumowanie
 
